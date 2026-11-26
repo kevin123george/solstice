@@ -1,0 +1,723 @@
+import AppKit
+import Foundation
+import Observation
+import SwiftUI
+import UserNotifications
+
+@Observable
+@MainActor
+final class SolsticeViewModel {
+    // Navigation & Chrome
+    var selectedTab: StudioTab = .focus {
+        didSet {
+            if selectedTab != .focus {
+                isZenChromeHidden = false
+            }
+        }
+    }
+    var isCompactFloatMode: Bool = false
+    var isTranslucentGlass: Bool = false {
+        didSet { persistPreferences() }
+    }
+    var backdropOpacity: Double = 0.52 {
+        didSet { persistPreferences() }
+    }
+    var desktopBlurEnabled: Bool = true {
+        didSet { persistPreferences() }
+    }
+    var atmosphereIntensity: Double = 1.0 {
+        didSet { persistPreferences() }
+    }
+    var zenAutoFadeEnabled: Bool = true {
+        didSet {
+            if !zenAutoFadeEnabled { isZenChromeHidden = false }
+            persistPreferences()
+        }
+    }
+    var isZenChromeHidden: Bool = false
+    var isParkThoughtOverlayVisible: Bool = false {
+        didSet {
+            if isParkThoughtOverlayVisible { isZenChromeHidden = false }
+        }
+    }
+
+    // Atmosphere & Sound
+    var atmosphereID: AtmosphereID = .kyotoRain
+    var mix: SoundMix = Atmosphere.forID(.kyotoRain).defaultMix
+    var masterVolume: Double = 0.72
+    var isSoundPlaying: Bool = true
+    var liveAudioLevel: Double = 0.0
+    var channelLevels: [Double] = Array(repeating: 0.0, count: 7)
+    var savedMixPresets: [SavedMixPreset] = []
+
+    // Focus Timer
+    var preset: FocusPreset = .pomodoro
+    var totalSeconds: Int = 25 * 60
+    var remainingSeconds: Int = 25 * 60
+    var elapsedOpenSeconds: Int = 0
+    var isTimerRunning: Bool = false
+    var autoBreakEnabled: Bool = true {
+        didSet { persistPreferences() }
+    }
+    var intention: String = ""
+    var showCompletionCelebration: Bool = false
+    var lastCompletedIntention: String = ""
+    var suggestedBreakReady: Bool = false
+
+    // Parked Thoughts ("Park a Thought" ⌘K)
+    var parkedThoughts: [ParkedThought] = []
+
+    // Breathing Sanctuary
+    var breathingPattern: BreathingPattern = .calm478
+    var isBreathingActive: Bool = false
+    var breathingStartDate: Date = Date()
+
+    // Session History
+    var sessions: [FocusSessionRecord] = []
+
+    // Internals
+    private let audioEngine = SoundscapeEngine()
+    private let persistence = SessionPersistence()
+    private var timerTask: Task<Void, Never>?
+    private var meterTask: Task<Void, Never>?
+    private var zenIdleTask: Task<Void, Never>?
+    private var lastBreathAudioValue: Double = -1.0
+
+    var atmosphere: Atmosphere {
+        Atmosphere.forID(atmosphereID)
+    }
+
+    var unresolvedThoughts: [ParkedThought] {
+        parkedThoughts.filter { !$0.isResolved }
+    }
+
+    var hasOnlySampleSessions: Bool {
+        !sessions.isEmpty && sessions.allSatisfy(\.isSample)
+    }
+
+    var progress: Double {
+        if preset.isStopwatch {
+            return Double(elapsedOpenSeconds % 3600) / 3600.0
+        }
+        guard totalSeconds > 0 else { return 0 }
+        return 1.0 - (Double(remainingSeconds) / Double(totalSeconds))
+    }
+
+    var displayTimeString: String {
+        let secs = preset.isStopwatch ? elapsedOpenSeconds : remainingSeconds
+        let mins = secs / 60
+        let rem = secs % 60
+        return String(format: "%02d:%02d", mins, rem)
+    }
+
+    var menuBarLabel: String {
+        if isTimerRunning {
+            return displayTimeString
+        }
+        return ""
+    }
+
+    var todayFocusedMinutes: Int {
+        let cal = Calendar.current
+        return sessions
+            .filter { cal.isDateInToday($0.completedAt) }
+            .reduce(0) { $0 + $1.durationMinutes }
+    }
+
+    var currentStreakDays: Int {
+        let cal = Calendar.current
+        let uniqueDays = Set(sessions.map { cal.startOfDay(for: $0.completedAt) })
+        guard !uniqueDays.isEmpty else { return 0 }
+        var streak = 0
+        var checkDay = cal.startOfDay(for: Date())
+        if !uniqueDays.contains(checkDay),
+           let yesterday = cal.date(byAdding: .day, value: -1, to: checkDay),
+           uniqueDays.contains(yesterday) {
+            checkDay = yesterday
+        }
+        while uniqueDays.contains(checkDay) {
+            streak += 1
+            guard let prev = cal.date(byAdding: .day, value: -1, to: checkDay) else { break }
+            checkDay = prev
+        }
+        return streak
+    }
+
+    struct DayStat: Identifiable {
+        let id: Date
+        let label: String
+        let minutes: Int
+        let isToday: Bool
+    }
+
+    var lastSevenDaysStats: [DayStat] {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE"
+
+        return (0..<7).reversed().compactMap { offset in
+            guard let day = cal.date(byAdding: .day, value: -offset, to: today) else { return nil }
+            let mins = sessions
+                .filter { cal.isDate($0.completedAt, inSameDayAs: day) }
+                .reduce(0) { $0 + $1.durationMinutes }
+            return DayStat(
+                id: day,
+                label: formatter.string(from: day),
+                minutes: mins,
+                isToday: offset == 0
+            )
+        }
+    }
+
+    struct HeatmapCell: Identifiable {
+        let id: Date
+        let minutes: Int
+        let level: Int // 0...4
+        let isToday: Bool
+    }
+
+    /// 12-week (84-day) calm consistency grid, ordered oldest to newest.
+    var consistencyHeatmap: [HeatmapCell] {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        var minutesByDay: [Date: Int] = [:]
+        for s in sessions {
+            let d = cal.startOfDay(for: s.completedAt)
+            minutesByDay[d, default: 0] += s.durationMinutes
+        }
+
+        return (0..<84).reversed().compactMap { offset in
+            guard let day = cal.date(byAdding: .day, value: -offset, to: today) else { return nil }
+            let mins = minutesByDay[day] ?? 0
+            let level: Int = switch mins {
+            case 0: 0
+            case 1..<25: 1
+            case 25..<60: 2
+            case 60..<110: 3
+            default: 4
+            }
+            return HeatmapCell(id: day, minutes: mins, level: level, isToday: offset == 0)
+        }
+    }
+
+    init() {
+        let prefs = persistence.loadPreferences()
+        self.atmosphereID = prefs.atmosphereID
+        self.mix = prefs.mix
+        self.masterVolume = prefs.masterVolume
+        self.isSoundPlaying = prefs.isSoundPlaying
+        self.isTranslucentGlass = prefs.isTranslucentGlass
+        self.backdropOpacity = prefs.backdropOpacity
+        self.desktopBlurEnabled = prefs.desktopBlurEnabled
+        self.atmosphereIntensity = prefs.atmosphereIntensity
+        self.autoBreakEnabled = prefs.autoBreakEnabled
+        self.zenAutoFadeEnabled = prefs.zenAutoFadeEnabled
+        self.savedMixPresets = prefs.savedMixPresets
+        self.parkedThoughts = prefs.parkedThoughts
+        self.sessions = persistence.loadSessions()
+
+        syncAudio()
+        startMeterLoop()
+        requestNotificationPermissionIfBundled()
+    }
+
+    // MARK: - Persistence
+
+    private func persistPreferences() {
+        var prefs = SolsticePreferences()
+        prefs.atmosphereID = atmosphereID
+        prefs.mix = mix
+        prefs.masterVolume = masterVolume
+        prefs.isSoundPlaying = isSoundPlaying
+        prefs.isTranslucentGlass = isTranslucentGlass
+        prefs.backdropOpacity = backdropOpacity
+        prefs.desktopBlurEnabled = desktopBlurEnabled
+        prefs.atmosphereIntensity = atmosphereIntensity
+        prefs.autoBreakEnabled = autoBreakEnabled
+        prefs.zenAutoFadeEnabled = zenAutoFadeEnabled
+        prefs.savedMixPresets = savedMixPresets
+        prefs.parkedThoughts = parkedThoughts
+        persistence.savePreferences(prefs)
+    }
+
+    func setBackdropOpacity(_ value: Double) {
+        let clamped = min(1.0, max(0.08, value))
+        backdropOpacity = clamped
+        if clamped < 0.99 && !isTranslucentGlass {
+            isTranslucentGlass = true
+        }
+    }
+
+    func adjustBackdropOpacity(by delta: Double) {
+        let current = isTranslucentGlass ? backdropOpacity : 1.0
+        let next = min(1.0, max(0.08, (current + delta).rounded(toPlaces: 2)))
+        backdropOpacity = next
+        isTranslucentGlass = next < 0.99
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
+    func applyOpacityPreset(opacity: Double, blur: Bool) {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            backdropOpacity = opacity
+            desktopBlurEnabled = blur
+            isTranslucentGlass = opacity < 0.99
+        }
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
+    // MARK: - Zen Auto-Fade
+
+    func notifyPointerActivity() {
+        if isZenChromeHidden {
+            withAnimation(.easeOut(duration: 0.35)) {
+                isZenChromeHidden = false
+            }
+        }
+        scheduleZenFadeIfEligible()
+    }
+
+    func scheduleZenFadeIfEligible() {
+        zenIdleTask?.cancel()
+        guard zenAutoFadeEnabled,
+              isTimerRunning,
+              selectedTab == .focus,
+              !isCompactFloatMode,
+              !isParkThoughtOverlayVisible
+        else {
+            if isZenChromeHidden {
+                withAnimation(.easeOut(duration: 0.3)) {
+                    isZenChromeHidden = false
+                }
+            }
+            return
+        }
+
+        zenIdleTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4.2))
+            guard !Task.isCancelled, let self else { return }
+            guard self.zenAutoFadeEnabled,
+                  self.isTimerRunning,
+                  self.selectedTab == .focus,
+                  !self.isCompactFloatMode,
+                  !self.isParkThoughtOverlayVisible
+            else { return }
+
+            withAnimation(.easeInOut(duration: 0.95)) {
+                self.isZenChromeHidden = true
+            }
+        }
+    }
+
+    // MARK: - Atmosphere & Sound Controls
+
+    func selectAtmosphere(_ id: AtmosphereID, applyDefaultMix: Bool = true) {
+        withAnimation(.easeInOut(duration: 0.65)) {
+            atmosphereID = id
+            if applyDefaultMix {
+                mix = Atmosphere.forID(id).defaultMix
+            }
+        }
+        syncAudio()
+        persistPreferences()
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
+    func value(for channel: SoundChannel) -> Double {
+        switch channel {
+        case .rain: mix.rain
+        case .wind: mix.wind
+        case .ocean: mix.ocean
+        case .fire: mix.fire
+        case .pad: mix.pad
+        case .felt: mix.felt
+        case .pulse: mix.pulse
+        }
+    }
+
+    func setValue(_ value: Double, for channel: SoundChannel) {
+        let clamped = min(1.0, max(0.0, value))
+        switch channel {
+        case .rain: mix.rain = clamped
+        case .wind: mix.wind = clamped
+        case .ocean: mix.ocean = clamped
+        case .fire: mix.fire = clamped
+        case .pad: mix.pad = clamped
+        case .felt: mix.felt = clamped
+        case .pulse: mix.pulse = clamped
+        }
+        if !isSoundPlaying && clamped > 0.02 {
+            isSoundPlaying = true
+        }
+        syncAudio()
+        persistPreferences()
+    }
+
+    func setMasterVolume(_ value: Double) {
+        masterVolume = min(1.0, max(0.0, value))
+        syncAudio()
+        persistPreferences()
+    }
+
+    func toggleSound() {
+        isSoundPlaying.toggle()
+        syncAudio()
+        persistPreferences()
+        NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+    }
+
+    func resetMixToAtmosphere() {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+            mix = atmosphere.defaultMix
+        }
+        syncAudio()
+        persistPreferences()
+    }
+
+    func saveCurrentMixPreset(name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let newPreset = SavedMixPreset(name: trimmed, atmosphereID: atmosphereID, mix: mix)
+        savedMixPresets.insert(newPreset, at: 0)
+        persistPreferences()
+        NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+    }
+
+    func applySavedMixPreset(_ preset: SavedMixPreset) {
+        withAnimation(.easeInOut(duration: 0.55)) {
+            atmosphereID = preset.atmosphereID
+            mix = preset.mix
+        }
+        if !isSoundPlaying {
+            isSoundPlaying = true
+        }
+        syncAudio()
+        persistPreferences()
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
+    func deleteSavedMixPreset(_ id: UUID) {
+        savedMixPresets.removeAll { $0.id == id }
+        persistPreferences()
+    }
+
+    func previewChime() {
+        audioEngine.playChime()
+    }
+
+    private func syncAudio(breathModulation: Double = 0.0) {
+        audioEngine.update(
+            mix: mix,
+            masterVolume: masterVolume,
+            isMuted: !isSoundPlaying,
+            atmosphere: atmosphere,
+            breathModulation: breathModulation
+        )
+    }
+
+    private func startMeterLoop() {
+        meterTask?.cancel()
+        meterTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(55))
+                guard let self else { break }
+                let levels = self.audioEngine.currentAudioLevels()
+                self.liveAudioLevel = self.liveAudioLevel * 0.65 + levels.rms * 0.35
+                self.channelLevels = levels.channels
+
+                // Keep breath-synced audio filter modulation in lockstep with BreatheView
+                let targetBreath = self.isBreathingActive ? self.currentBreathScale(now: Date()) : 0.0
+                if abs(targetBreath - self.lastBreathAudioValue) > 0.012 {
+                    self.lastBreathAudioValue = targetBreath
+                    self.syncAudio(breathModulation: targetBreath)
+                }
+            }
+        }
+    }
+
+    // MARK: - Parked Thoughts ("Park a Thought")
+
+    func addParkedThought(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        parkedThoughts.insert(ParkedThought(text: trimmed), at: 0)
+        persistPreferences()
+        NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+    }
+
+    func toggleThoughtResolved(_ id: UUID) {
+        guard let idx = parkedThoughts.firstIndex(where: { $0.id == id }) else { return }
+        parkedThoughts[idx].isResolved.toggle()
+        persistPreferences()
+    }
+
+    func deleteParkedThought(_ id: UUID) {
+        parkedThoughts.removeAll { $0.id == id }
+        persistPreferences()
+    }
+
+    func clearResolvedThoughts() {
+        parkedThoughts.removeAll { $0.isResolved }
+        persistPreferences()
+    }
+
+    // MARK: - Focus Timer Controls
+
+    func selectPreset(_ newPreset: FocusPreset) {
+        stopTimer()
+        preset = newPreset
+        showCompletionCelebration = false
+        suggestedBreakReady = false
+        if newPreset.isStopwatch {
+            elapsedOpenSeconds = 0
+            totalSeconds = 0
+            remainingSeconds = 0
+        } else {
+            totalSeconds = newPreset.defaultMinutes * 60
+            remainingSeconds = totalSeconds
+        }
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
+    func setDurationMinutes(_ minutes: Int) {
+        let clamped = min(90, max(1, minutes))
+        if preset.isStopwatch {
+            preset = .pomodoro
+        }
+        totalSeconds = clamped * 60
+        remainingSeconds = totalSeconds
+        showCompletionCelebration = false
+        suggestedBreakReady = false
+    }
+
+    func toggleTimer() {
+        if isTimerRunning {
+            pauseTimer()
+        } else {
+            startTimer()
+        }
+    }
+
+    func startTimer() {
+        guard !isTimerRunning else { return }
+        if !preset.isStopwatch && remainingSeconds <= 0 {
+            remainingSeconds = max(60, totalSeconds)
+        }
+        showCompletionCelebration = false
+        suggestedBreakReady = false
+        isTimerRunning = true
+        NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+        scheduleZenFadeIfEligible()
+
+        timerTask?.cancel()
+        timerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self, self.isTimerRunning else { break }
+                self.tickSecond()
+            }
+        }
+    }
+
+    func pauseTimer() {
+        isTimerRunning = false
+        timerTask?.cancel()
+        timerTask = nil
+        zenIdleTask?.cancel()
+        if isZenChromeHidden {
+            withAnimation(.easeOut(duration: 0.35)) {
+                isZenChromeHidden = false
+            }
+        }
+    }
+
+    func stopTimer() {
+        pauseTimer()
+    }
+
+    func resetTimer() {
+        pauseTimer()
+        showCompletionCelebration = false
+        suggestedBreakReady = false
+        if preset.isStopwatch {
+            elapsedOpenSeconds = 0
+        } else {
+            remainingSeconds = totalSeconds
+        }
+    }
+
+    func startSuggestedBreak() {
+        selectPreset(.shortBreak)
+        startTimer()
+    }
+
+    func completeSessionEarly() {
+        let elapsed = preset.isStopwatch ? elapsedOpenSeconds : (totalSeconds - remainingSeconds)
+        pauseTimer()
+        if elapsed >= 30 {
+            recordCompletedSession(durationSeconds: elapsed)
+        }
+        audioEngine.playChime()
+        resetTimer()
+    }
+
+    private func tickSecond() {
+        if preset.isStopwatch {
+            elapsedOpenSeconds += 1
+        } else {
+            if remainingSeconds > 1 {
+                remainingSeconds -= 1
+            } else {
+                remainingSeconds = 0
+                pauseTimer()
+                recordCompletedSession(durationSeconds: totalSeconds)
+                audioEngine.playChime()
+                sendCompletionNotification()
+                withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
+                    showCompletionCelebration = true
+                    if autoBreakEnabled && preset != .shortBreak {
+                        suggestedBreakReady = true
+                    }
+                }
+            }
+        }
+    }
+
+    private func recordCompletedSession(durationSeconds: Int) {
+        let trimmed = intention.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = trimmed.isEmpty ? "\(preset.title) Session" : trimmed
+        lastCompletedIntention = title
+
+        // Cleanly clear welcome sample data once the user records their first real session
+        if hasOnlySampleSessions {
+            sessions = []
+        }
+
+        let record = FocusSessionRecord(
+            intention: title,
+            durationSeconds: durationSeconds,
+            atmosphereID: atmosphereID,
+            presetTitle: preset.title,
+            completedAt: Date(),
+            isSample: false
+        )
+        sessions.insert(record, at: 0)
+        persistence.saveSessions(sessions)
+    }
+
+    func clearHistory() {
+        sessions = []
+        persistence.saveSessions(sessions)
+    }
+
+    // MARK: - Notifications
+
+    private func requestNotificationPermissionIfBundled() {
+        guard Bundle.main.bundleIdentifier != nil else { return }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    private func sendCompletionNotification() {
+        guard Bundle.main.bundleIdentifier != nil else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Solstice · \(preset.title) Complete"
+        let thoughtNote = unresolvedThoughts.isEmpty
+            ? "Take a breath before your next block."
+            : "You parked \(unresolvedThoughts.count) thought\(unresolvedThoughts.count == 1 ? "" : "s") to review."
+        content.body = "\(lastCompletedIntention) — \(thoughtNote)"
+        let req = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(req)
+    }
+
+    // MARK: - Breathing Sanctuary
+
+    func toggleBreathing() {
+        if isBreathingActive {
+            isBreathingActive = false
+            syncAudio(breathModulation: 0.0)
+        } else {
+            breathingStartDate = Date()
+            isBreathingActive = true
+        }
+    }
+
+    func selectBreathingPattern(_ pattern: BreathingPattern) {
+        breathingPattern = pattern
+        breathingStartDate = Date()
+    }
+
+    func currentBreathScale(now: Date) -> Double {
+        let elapsed = max(0, now.timeIntervalSince(breathingStartDate))
+        let cycleDur = breathingPattern.cycleDuration
+        var inCycle = elapsed.truncatingRemainder(dividingBy: cycleDur)
+        let phases = breathingPattern.phases
+        var prevTarget = phases.last?.targetScale ?? 0.34
+
+        for phase in phases {
+            if inCycle <= phase.duration {
+                let u = max(0, min(1, inCycle / phase.duration))
+                let eased = 0.5 - 0.5 * cos(u * .pi)
+                return prevTarget + (phase.targetScale - prevTarget) * eased
+            }
+            inCycle -= phase.duration
+            prevTarget = phase.targetScale
+        }
+        return 0.34
+    }
+
+    // MARK: - Compact Floating Mode
+
+    func toggleCompactMode() {
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+            isCompactFloatMode.toggle()
+            if isCompactFloatMode {
+                isZenChromeHidden = false
+                isParkThoughtOverlayVisible = false
+            }
+        }
+        configureMainWindow(compact: isCompactFloatMode)
+    }
+
+    func configureMainWindow(compact: Bool) {
+        guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "solstice-main" || $0.title == "Solstice" || $0.canBecomeMain }) else {
+            return
+        }
+        if compact {
+            let currentFrame = window.frame
+            let newSize = NSSize(width: 356, height: 126)
+            let newOrigin = NSPoint(
+                x: currentFrame.maxX - newSize.width,
+                y: currentFrame.maxY - newSize.height
+            )
+            window.level = .floating
+            window.minSize = newSize
+            window.maxSize = NSSize(width: 440, height: 150)
+            window.setFrame(NSRect(origin: newOrigin, size: newSize), display: true, animate: true)
+        } else {
+            let currentFrame = window.frame
+            let newSize = NSSize(width: 920, height: 660)
+            let newOrigin = NSPoint(
+                x: max(40, currentFrame.maxX - newSize.width),
+                y: max(40, currentFrame.maxY - newSize.height)
+            )
+            window.level = .normal
+            window.minSize = NSSize(width: 780, height: 580)
+            window.maxSize = NSSize(width: 1800, height: 1400)
+            window.setFrame(NSRect(origin: newOrigin, size: newSize), display: true, animate: true)
+        }
+    }
+
+    func showMainWindow() {
+        NSApp.activate(ignoringOtherApps: true)
+        if let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "solstice-main" || $0.canBecomeMain }) {
+            window.makeKeyAndOrderFront(nil)
+        }
+    }
+}
+
+private extension Double {
+    func rounded(toPlaces places: Int) -> Double {
+        let p = pow(10.0, Double(places))
+        return (self * p).rounded() / p
+    }
+}

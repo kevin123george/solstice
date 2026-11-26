@@ -1,0 +1,24 @@
+# macOS / SwiftPM
+.DS_Store
+**/.build/
+**/build/
+*.xcuserdata
+*.xcuserstate
+DerivedData/
+
+# Flutter / Dart / Mobile
+**/.dart_tool/
+**/.flutter-plugins-dependencies
+**/.packages
+**/pubspec.lock
+**/android/.gradle/
+**/android/local.properties
+**/android/gradlew.bat
+**/ios/Flutter/ephemeral/
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+.idea/
+.vscode/
+*.iml

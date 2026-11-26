@@ -1,0 +1,448 @@
+import 'dart:ui';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import '../models/atmosphere.dart';
+import '../state/solstice_controller.dart';
+
+/// Sculptural Liquid Glass surface with top-lit specular edge refraction
+/// instead of flat uniform outlines.
+class GlassSurface extends StatelessWidget {
+  final Widget child;
+  final BorderRadius borderRadius;
+  final EdgeInsetsGeometry? padding;
+  final Color? fillColor;
+  final Color? tintColor;
+  final double blurSigma;
+  final double specularStrength;
+
+  const GlassSurface({
+    super.key,
+    required this.child,
+    this.borderRadius = const BorderRadius.all(Radius.circular(24)),
+    this.padding,
+    this.fillColor,
+    this.tintColor,
+    this.blurSigma = 24,
+    this.specularStrength = 1.0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = tintColor ?? Colors.white;
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+        child: CustomPaint(
+          foregroundPainter: _SpecularRimPainter(
+            borderRadius: borderRadius,
+            highlightColor: tint,
+            strength: specularStrength,
+          ),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: borderRadius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  (fillColor ?? Colors.white.withValues(alpha: 0.085)),
+                  (fillColor ?? Colors.black.withValues(alpha: 0.20)).withValues(alpha: 0.28),
+                ],
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpecularRimPainter extends CustomPainter {
+  final BorderRadius borderRadius;
+  final Color highlightColor;
+  final double strength;
+
+  _SpecularRimPainter({
+    required this.borderRadius,
+    required this.highlightColor,
+    required this.strength,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = borderRadius.toRRect(rect).deflate(0.5);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.95
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0.0, 0.32, 0.72, 1.0],
+        colors: [
+          Colors.white.withValues(alpha: (0.28 * strength).clamp(0.0, 1.0)),
+          highlightColor.withValues(alpha: (0.11 * strength).clamp(0.0, 1.0)),
+          Colors.white.withValues(alpha: (0.03 * strength).clamp(0.0, 1.0)),
+          highlightColor.withValues(alpha: (0.14 * strength).clamp(0.0, 1.0)),
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpecularRimPainter old) {
+    return old.borderRadius != borderRadius ||
+        old.highlightColor != highlightColor ||
+        old.strength != strength;
+  }
+}
+
+/// Editorial serif style helper for poetic titles & headings.
+TextStyle solsticeSerifStyle({
+  double fontSize = 18,
+  FontWeight fontWeight = FontWeight.w400,
+  Color color = Colors.white,
+  double letterSpacing = 0.2,
+  FontStyle fontStyle = FontStyle.normal,
+}) {
+  return TextStyle(
+    fontFamily: 'serif',
+    fontFamilyFallback: const ['Georgia', 'Times New Roman'],
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    fontStyle: fontStyle,
+    color: color,
+    letterSpacing: letterSpacing,
+  );
+}
+
+Future<void> showAtmospherePickerSheet(
+  BuildContext context,
+  SolsticeController controller,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (ctx) {
+      return AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          final current = controller.atmosphere;
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: GlassSurface(
+                borderRadius: BorderRadius.circular(30),
+                fillColor: current.baseTop.withValues(alpha: 0.88),
+                tintColor: current.accent,
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 3.5,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.24),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Atmospheres',
+                      style: solsticeSerifStyle(fontSize: 22, letterSpacing: 0.4),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Curated visual sanctuaries paired with evolving harmonic chords',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.52),
+                        fontSize: 12.5,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ...Atmosphere.all.map((atm) {
+                      final selected = controller.atmosphereId == atm.id;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 9),
+                        child: GestureDetector(
+                          onTap: () {
+                            controller.selectAtmosphere(atm.id);
+                            Navigator.of(ctx).pop();
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                            decoration: BoxDecoration(
+                              gradient: selected
+                                  ? LinearGradient(
+                                      colors: [
+                                        atm.accent.withValues(alpha: 0.22),
+                                        atm.secondaryAccent.withValues(alpha: 0.08),
+                                      ],
+                                    )
+                                  : null,
+                              color: selected ? null : Colors.white.withValues(alpha: 0.04),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: selected
+                                    ? atm.accent.withValues(alpha: 0.55)
+                                    : Colors.white.withValues(alpha: 0.07),
+                                width: 0.9,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: RadialGradient(
+                                      center: const Alignment(-0.3, -0.3),
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.9),
+                                        atm.accent,
+                                        atm.secondaryAccent,
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: atm.accent.withValues(alpha: selected ? 0.55 : 0.22),
+                                        blurRadius: 12,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(atm.icon, size: 16, color: Colors.black.withValues(alpha: 0.82)),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        atm.name,
+                                        style: solsticeSerifStyle(fontSize: 16),
+                                      ),
+                                      const SizedBox(height: 1),
+                                      Text(
+                                        atm.tagline,
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.52),
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (selected)
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: atm.accent,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [BoxShadow(color: atm.accent, blurRadius: 8)],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+Future<void> showParkThoughtSheet(
+  BuildContext context,
+  SolsticeController controller,
+) {
+  final textCtrl = TextEditingController();
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (ctx) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: AnimatedBuilder(
+          animation: controller,
+          builder: (context, _) {
+            final atm = controller.atmosphere;
+            void submit() {
+              final text = textCtrl.text.trim();
+              if (text.isEmpty) return;
+              controller.addParkedThought(text);
+              textCtrl.clear();
+            }
+
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                child: GlassSurface(
+                  borderRadius: BorderRadius.circular(30),
+                  fillColor: atm.baseTop.withValues(alpha: 0.90),
+                  tintColor: atm.accent,
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 36,
+                          height: 3.5,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Icon(CupertinoIcons.tray_arrow_down_fill, color: atm.accent, size: 17),
+                          const SizedBox(width: 9),
+                          Text(
+                            'Park a Thought',
+                            style: solsticeSerifStyle(fontSize: 20),
+                          ),
+                          const Spacer(),
+                          if (controller.parkedThoughts.any((t) => t.isResolved))
+                            GestureDetector(
+                              onTap: controller.clearResolvedThoughts,
+                              child: Text(
+                                'Clear done',
+                                style: TextStyle(color: atm.accent, fontSize: 12, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: atm.accent.withValues(alpha: 0.45), width: 0.9),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: textCtrl,
+                                autofocus: true,
+                                style: const TextStyle(color: Colors.white, fontSize: 14.5),
+                                decoration: InputDecoration(
+                                  hintText: 'Set aside a distraction for your break…',
+                                  hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.40)),
+                                  border: InputBorder.none,
+                                ),
+                                textInputAction: TextInputAction.done,
+                                onSubmitted: (_) => submit(),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: submit,
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [Colors.white, atm.accent],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                ),
+                                child: Icon(CupertinoIcons.arrow_up, color: Colors.black.withValues(alpha: 0.85), size: 16),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (controller.parkedThoughts.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 200),
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: controller.parkedThoughts.length,
+                            separatorBuilder: (_, _) => const SizedBox(height: 6),
+                            itemBuilder: (_, idx) {
+                              final t = controller.parkedThoughts[idx];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.045),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Row(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () => controller.toggleThoughtResolved(t.id),
+                                      child: Icon(
+                                        t.isResolved
+                                            ? CupertinoIcons.checkmark_circle_fill
+                                            : CupertinoIcons.circle,
+                                        color: t.isResolved ? atm.accent : Colors.white.withValues(alpha: 0.42),
+                                        size: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        t.text,
+                                        style: TextStyle(
+                                          color: t.isResolved
+                                              ? Colors.white.withValues(alpha: 0.36)
+                                              : Colors.white.withValues(alpha: 0.92),
+                                          decoration: t.isResolved ? TextDecoration.lineThrough : null,
+                                          fontSize: 13.5,
+                                        ),
+                                      ),
+                                    ),
+                                    GestureDetector(
+                                      onTap: () => controller.deleteParkedThought(t.id),
+                                      child: Icon(
+                                        CupertinoIcons.xmark,
+                                        color: Colors.white.withValues(alpha: 0.32),
+                                        size: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    },
+  );
+}

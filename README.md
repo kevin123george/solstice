@@ -109,8 +109,9 @@ Synthesized live in real time on the native audio render thread with **zero thir
 - **Park a Thought (`⌘K` on macOS / inbox orb on mobile)**: Dump intrusive thoughts in 1 second without breaking flow, then check them off on your break.
 - **Guided Breathwork Sanctuary**: 12-petal counter-rotating sacred-geometry glass mandala supporting *Calm 4·7·8*, *Box 4·4·4·4*, and *Resonant 5·5*.
 - **Focus Rhythm & Insights**: Daily totals, streaks, 7-day capsule bar chart, 12-week consistency heatmap, completed intentions, and parked thoughts review.
+- **Studio Preferences (`⌘,` on macOS / gear orb on mobile)**: Configure **Ambient Clock & Weather** (whisper-quiet local clock + opt-in keyless Open-Meteo live weather with auto-location or manual city override, `°C`/`°F`, and optional **Sync Atmosphere to Weather**), acoustics, and local data.
 - **macOS Exclusives**:
-  - **Studio Preferences (`⌘,`)**: Dedicated frosted preferences view (via the top-right gear orb) with an interactive **6-position desktop anchor mini-map** (Top/Bottom × Left/Center/Right), live **Edge Margin** (`12pt–80pt`), **Idle Delay**, **Only While Timer Is Running**, **Always on Top**, **All Spaces**, live **Preview Float**, glass translucency controls, and local data folder access.
+  - **Interactive 6-Point Screen Anchor Mini-Map**: Inside **Studio Preferences (`⌘,`)**, click any of 6 screen anchors (Top/Bottom × Left/Center/Right), tune **Edge Margin** (`12pt–80pt`) with live visual preview, **Idle Delay**, **Only While Timer Is Running**, **Always on Top**, **All Spaces**, and **Preview Float**.
   - **Fine-Grained Glass & Opacity Controls**: One-click **Crystal / Frosted / Smoked / Deep** presets, continuous **Backdrop Opacity** (`8%`–`100%`), **Atmosphere Glow** slider, and native behind-window **Frosted Desktop Blur** (`NSVisualEffectView`).
   - **Zen Auto-Fade (`⌘⇧Z`)**: Fades away all chrome after ~4s of cursor stillness while in focus.
   - **Auto-Compact Floating Mode (`⌘⇧F`)**: Automatically shrinks into an always-on-top mini-player pill anchored to your chosen corner (bottom-right by default with customizable margin) when idle.
@@ -202,7 +203,7 @@ flutter run -d android
 
 ## Privacy & Offline-First
 
-Solstice collects **zero analytics or telemetry** and makes **zero network requests**. All sessions, custom mixes, preferences, and parked thoughts are stored strictly locally:
+Solstice collects **zero analytics or telemetry** and makes **zero network requests by default**. Enabling optional **Live Weather** in Studio Preferences fetches current conditions from keyless [Open-Meteo](https://open-meteo.com/) (plus optional city-level auto-detection via GeoJS when no manual city is entered). All sessions, custom mixes, preferences, and parked thoughts are stored strictly locally:
 - **macOS / iOS**: `Application Support/Solstice/{sessions,preferences}.json`
 - **Android**: `context.filesDir/Solstice/{sessions,preferences}.json`
 

@@ -456,26 +456,62 @@ Future<void> showMobileSettingsSheet(
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (sheetCtx) {
-      return Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
-        ),
-        child: AnimatedBuilder(
-          animation: controller,
-          builder: (_, _) {
-            final atm = controller.atmosphere;
-            final resolvedCount =
-                controller.parkedThoughts.where((t) => t.isResolved).length;
-            final volPct = (controller.masterVolume * 100).round();
+      return _MobileSettingsSheet(controller: controller);
+    },
+  );
+}
 
-            return GlassSurface(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-              tintColor: atm.accent,
-              fillColor: const Color(0xFF0A0D16).withValues(alpha: 0.86),
-              blurSigma: 34,
-              child: SafeArea(
-                top: false,
-                child: Padding(
+class _MobileSettingsSheet extends StatefulWidget {
+  final SolsticeController controller;
+  const _MobileSettingsSheet({required this.controller});
+
+  @override
+  State<_MobileSettingsSheet> createState() => _MobileSettingsSheetState();
+}
+
+class _MobileSettingsSheetState extends State<_MobileSettingsSheet> {
+  late final TextEditingController _cityController;
+
+  @override
+  void initState() {
+    super.initState();
+    _cityController = TextEditingController(text: widget.controller.weatherCityOverride);
+  }
+
+  @override
+  void dispose() {
+    _cityController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (_, _) {
+          final atm = controller.atmosphere;
+          final resolvedCount =
+              controller.parkedThoughts.where((t) => t.isResolved).length;
+          final volPct = (controller.masterVolume * 100).round();
+          final snap = controller.weatherSnapshot;
+
+          return GlassSurface(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+            tintColor: atm.accent,
+            fillColor: const Color(0xFF0A0D16).withValues(alpha: 0.88),
+            blurSigma: 34,
+            child: SafeArea(
+              top: false,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.84,
+                ),
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -503,7 +539,7 @@ Future<void> showMobileSettingsSheet(
                           ),
                           const Spacer(),
                           GestureDetector(
-                            onTap: () => Navigator.of(sheetCtx).pop(),
+                            onTap: () => Navigator.of(context).pop(),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 13,
@@ -529,6 +565,168 @@ Future<void> showMobileSettingsSheet(
                         ],
                       ),
                       const SizedBox(height: 18),
+
+                      // Ambient Clock & Opt-In Live Weather
+                      _SettingsSectionLabel(title: 'AMBIENT CLOCK & WEATHER'),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.09),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _SettingsSwitchRow(
+                              icon: CupertinoIcons.clock,
+                              label: 'Subtle Clock',
+                              value: controller.showAmbientClock,
+                              accent: atm.accent,
+                              onChanged: controller.setShowAmbientClock,
+                            ),
+                            Divider(
+                              color: Colors.white.withValues(alpha: 0.07),
+                              height: 14,
+                            ),
+                            _SettingsSwitchRow(
+                              icon: CupertinoIcons.cloud_sun,
+                              label: 'Live Weather',
+                              subtitle: controller.weatherEnabled
+                                  ? (controller.isLoadingWeather
+                                      ? 'Locating…'
+                                      : controller.weatherError ??
+                                          (snap != null
+                                              ? '${snap.cityName} · ${snap.conditionLabel} · ${snap.formattedTemperature(useFahrenheit: controller.weatherUseFahrenheit)}'
+                                              : 'Ready'))
+                                  : 'Off · Zero network requests',
+                              value: controller.weatherEnabled,
+                              accent: atm.accent,
+                              onChanged: controller.setWeatherEnabled,
+                            ),
+                            if (controller.weatherEnabled) ...[
+                              Divider(
+                                color: Colors.white.withValues(alpha: 0.07),
+                                height: 14,
+                              ),
+                              _SettingsSwitchRow(
+                                icon: CupertinoIcons.sparkles,
+                                label: 'Sync Atmosphere to Weather',
+                                value: controller.syncAtmosphereToWeather,
+                                accent: atm.accent,
+                                onChanged: controller.setSyncAtmosphereToWeather,
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 11,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.06),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(alpha: 0.1),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            CupertinoIcons.location,
+                                            size: 13,
+                                            color: atm.accent.withValues(alpha: 0.85),
+                                          ),
+                                          const SizedBox(width: 7),
+                                          Expanded(
+                                            child: TextField(
+                                              controller: _cityController,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 13,
+                                              ),
+                                              decoration: InputDecoration(
+                                                hintText: 'City (blank = auto)',
+                                                hintStyle: TextStyle(
+                                                  color: Colors.white.withValues(alpha: 0.36),
+                                                  fontSize: 12.5,
+                                                ),
+                                                border: InputBorder.none,
+                                                isDense: true,
+                                                contentPadding: const EdgeInsets.symmetric(
+                                                  vertical: 8,
+                                                ),
+                                              ),
+                                              onSubmitted: controller.setWeatherCityOverride,
+                                            ),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () => controller
+                                                .setWeatherCityOverride(_cityController.text),
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 8,
+                                                vertical: 4,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: atm.accent.withValues(alpha: 0.18),
+                                                borderRadius: BorderRadius.circular(99),
+                                              ),
+                                              child: Text(
+                                                _cityController.text.trim().isEmpty
+                                                    ? 'Auto'
+                                                    : 'Set',
+                                                style: TextStyle(
+                                                  color: atm.accent,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  GestureDetector(
+                                    onTap: () => controller.setWeatherUseFahrenheit(
+                                      !controller.weatherUseFahrenheit,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 11,
+                                        vertical: 9,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.07),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(alpha: 0.1),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        controller.weatherUseFahrenheit ? '°F' : '°C',
+                                        style: TextStyle(
+                                          color: atm.accent,
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
 
                       // Sound & Synthesis section
                       _SettingsSectionLabel(title: 'ACOUSTICS'),
@@ -574,7 +772,7 @@ Future<void> showMobileSettingsSheet(
                               ],
                             ),
                             SliderTheme(
-                              data: SliderTheme.of(sheetCtx).copyWith(
+                              data: SliderTheme.of(context).copyWith(
                                 activeTrackColor: atm.accent,
                                 inactiveTrackColor:
                                     Colors.white.withValues(alpha: 0.12),
@@ -683,12 +881,74 @@ Future<void> showMobileSettingsSheet(
                   ),
                 ),
               ),
-            );
-          },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SettingsSwitchRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String? subtitle;
+  final bool value;
+  final Color accent;
+  final ValueChanged<bool> onChanged;
+
+  const _SettingsSwitchRow({
+    required this.icon,
+    required this.label,
+    this.subtitle,
+    required this.value,
+    required this.accent,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 15, color: accent),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.90),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    fontSize: 11,
+                  ),
+                ),
+            ],
+          ),
         ),
-      );
-    },
-  );
+        Transform.scale(
+          scale: 0.82,
+          alignment: Alignment.centerRight,
+          child: CupertinoSwitch(
+            value: value,
+            activeTrackColor: accent,
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _SettingsSectionLabel extends StatelessWidget {

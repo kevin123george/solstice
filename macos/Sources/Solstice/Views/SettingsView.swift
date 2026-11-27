@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var vm: SolsticeViewModel
+    @State private var cityDraft: String = ""
 
     private var shownOpacityPercent: Int {
         Int(((vm.isTranslucentGlass ? vm.backdropOpacity : 1.0) * 100).rounded())
@@ -14,15 +15,15 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             // Editorial Header + Done Button
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Studio Preferences")
-                        .font(.system(size: 22, design: .serif))
+                        .font(.system(size: 21, design: .serif))
                         .foregroundStyle(Color.white)
-                    Text("Configure desktop glass, floating anchor position, and focus rituals")
-                        .font(.system(size: 12))
+                    Text("Configure desktop glass, floating anchor position, and ambient weather")
+                        .font(.system(size: 11.5))
                         .foregroundStyle(Color.white.opacity(0.48))
                 }
                 Spacer()
@@ -39,7 +40,7 @@ struct SettingsView: View {
                     }
                     .foregroundStyle(Color.white.opacity(0.92))
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
+                    .padding(.vertical, 6.5)
                     .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.20)
                 }
                 .buttonStyle(.plain)
@@ -47,11 +48,11 @@ struct SettingsView: View {
             .padding(.horizontal, 4)
 
             // Two-Column Balanced Liquid Glass Settings Grid
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .top, spacing: 14) {
                 // LEFT COLUMN: Glass, Atmosphere & Focus
-                VStack(alignment: .leading, spacing: 13) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text("Glass & Focus")
-                        .font(.system(size: 15.5, design: .serif))
+                        .font(.system(size: 15, design: .serif))
                         .foregroundStyle(Color.white)
 
                     // 4 Mood Presets
@@ -63,14 +64,14 @@ struct SettingsView: View {
                     }
 
                     // Backdrop Opacity Slider
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text("Backdrop Opacity")
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.system(size: 11.5, weight: .medium))
                                 .foregroundStyle(Color.white.opacity(0.78))
                             Spacer()
                             Text("\(shownOpacityPercent)%")
-                                .font(.system(size: 11.5, weight: .medium))
+                                .font(.system(size: 11, weight: .medium))
                                 .monospacedDigit()
                                 .foregroundStyle(vm.atmosphere.accent)
                         }
@@ -85,14 +86,14 @@ struct SettingsView: View {
                     }
 
                     // Atmosphere Glow Slider
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text("Atmosphere Glow")
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.system(size: 11.5, weight: .medium))
                                 .foregroundStyle(Color.white.opacity(0.78))
                             Spacer()
                             Text("\(Int((vm.atmosphereIntensity * 100).rounded()))%")
-                                .font(.system(size: 11.5))
+                                .font(.system(size: 11))
                                 .monospacedDigit()
                                 .foregroundStyle(Color.white.opacity(0.56))
                         }
@@ -110,7 +111,7 @@ struct SettingsView: View {
 
                     settingToggleRow(
                         title: "Zen Auto-Fade in Focus",
-                        subtitle: "Fade navigation after 4s of cursor stillness",
+                        subtitle: "Fade bars after 4s of cursor stillness",
                         isOn: $vm.zenAutoFadeEnabled
                     )
 
@@ -128,10 +129,10 @@ struct SettingsView: View {
                             vm.revealDataFolderInFinder()
                         } label: {
                             Label("Data Folder", systemImage: "folder")
-                                .font(.system(size: 11.5, weight: .medium))
+                                .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(Color.white.opacity(0.80))
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5.5)
                                 .liquidGlass(in: Capsule(), tint: .white, fillOpacity: 0.12)
                         }
                         .buttonStyle(.plain)
@@ -140,10 +141,10 @@ struct SettingsView: View {
                             vm.previewChime()
                         } label: {
                             Label("Test Chime", systemImage: "bell")
-                                .font(.system(size: 11.5, weight: .medium))
+                                .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(Color.white.opacity(0.80))
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5.5)
                                 .liquidGlass(in: Capsule(), tint: vm.atmosphere.secondaryAccent, fillOpacity: 0.12)
                         }
                         .buttonStyle(.plain)
@@ -151,20 +152,20 @@ struct SettingsView: View {
                         Spacer()
 
                         Text("Solstice 2.0")
-                            .font(.system(size: 11.5, design: .serif))
+                            .font(.system(size: 11, design: .serif))
                             .italic()
                             .foregroundStyle(Color.white.opacity(0.40))
                     }
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, minHeight: 392, maxHeight: 392, alignment: .topLeading)
-                .liquidGlass(in: RoundedRectangle(cornerRadius: 24, style: .continuous), tint: vm.atmosphere.accent)
+                .padding(18)
+                .frame(maxWidth: .infinity, minHeight: 336, maxHeight: 336, alignment: .topLeading)
+                .liquidGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: vm.atmosphere.accent)
 
                 // RIGHT COLUMN: Compact Float & Anchoring
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 9) {
                     HStack {
                         Text("Compact Float & Anchor")
-                            .font(.system(size: 15.5, design: .serif))
+                            .font(.system(size: 15, design: .serif))
                             .foregroundStyle(Color.white)
                         Spacer()
                         Button {
@@ -172,13 +173,13 @@ struct SettingsView: View {
                         } label: {
                             HStack(spacing: 5) {
                                 Image(systemName: "arrow.down.right.and.arrow.up.left")
-                                    .font(.system(size: 10, weight: .semibold))
+                                    .font(.system(size: 9.5, weight: .semibold))
                                 Text("Preview Float")
-                                    .font(.system(size: 11, weight: .medium))
+                                    .font(.system(size: 10.5, weight: .medium))
                             }
                             .foregroundStyle(Color.white.opacity(0.88))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4.5)
                             .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.18)
                         }
                         .buttonStyle(.plain)
@@ -188,16 +189,16 @@ struct SettingsView: View {
                     // Interactive Desktop Anchor Mini-Map
                     anchorMiniMap
 
-                    // Idle Delay & Edge Margin Sliders (continuous smooth track, integer snapping)
+                    // Idle Delay & Edge Margin Sliders
                     HStack(spacing: 14) {
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: 2) {
                             HStack {
                                 Text("Idle Delay")
-                                    .font(.system(size: 11.5, weight: .medium))
+                                    .font(.system(size: 11, weight: .medium))
                                     .foregroundStyle(Color.white.opacity(0.74))
                                 Spacer()
                                 Text("\(Int(vm.autoCompactDelaySeconds.rounded()))s")
-                                    .font(.system(size: 11, weight: .medium))
+                                    .font(.system(size: 10.5, weight: .medium))
                                     .monospacedDigit()
                                     .foregroundStyle(vm.atmosphere.accent)
                             }
@@ -213,14 +214,14 @@ struct SettingsView: View {
                             .opacity(vm.autoCompactEnabled ? 1.0 : 0.42)
                         }
 
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: 2) {
                             HStack {
                                 Text("Edge Margin")
-                                    .font(.system(size: 11.5, weight: .medium))
+                                    .font(.system(size: 11, weight: .medium))
                                     .foregroundStyle(Color.white.opacity(0.74))
                                 Spacer()
                                 Text("\(Int(vm.compactCornerPadding.rounded()))pt")
-                                    .font(.system(size: 11, weight: .medium))
+                                    .font(.system(size: 10.5, weight: .medium))
                                     .monospacedDigit()
                                     .foregroundStyle(vm.atmosphere.accent)
                             }
@@ -237,7 +238,6 @@ struct SettingsView: View {
 
                     Divider().overlay(Color.white.opacity(0.08))
 
-                    // Auto-Compact Triggers
                     settingToggleRow(
                         title: "Auto-Compact When Idle",
                         subtitle: "Shrink to anchor after idle delay",
@@ -251,7 +251,9 @@ struct SettingsView: View {
                         disabled: !vm.autoCompactEnabled
                     )
 
-                    // Floating Window Behavior Pills (Always on Top / All Spaces)
+                    Spacer(minLength: 0)
+
+                    // Floating Window Behavior Pills
                     HStack(spacing: 8) {
                         behaviorToggleChip(
                             title: "Always on Top",
@@ -264,35 +266,230 @@ struct SettingsView: View {
                             isOn: $vm.compactAllSpaces
                         )
                     }
-
-                    Spacer(minLength: 0)
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, minHeight: 392, maxHeight: 392, alignment: .topLeading)
-                .liquidGlass(in: RoundedRectangle(cornerRadius: 24, style: .continuous), tint: vm.atmosphere.secondaryAccent)
+                .padding(18)
+                .frame(maxWidth: .infinity, minHeight: 336, maxHeight: 336, alignment: .topLeading)
+                .liquidGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: vm.atmosphere.secondaryAccent)
             }
+
+            // FULL-WIDTH BOTTOM STRIP: Ambient Clock & Opt-In Live Weather
+            ambientWeatherCard
         }
         .frame(maxWidth: 836)
+        .onAppear {
+            cityDraft = vm.weatherCityOverride
+        }
+    }
+
+    // MARK: - Ambient Clock & Weather Card
+
+    private var ambientWeatherCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Text("Ambient Clock & Weather")
+                    .font(.system(size: 14.5, design: .serif))
+                    .foregroundStyle(Color.white)
+
+                if vm.weatherEnabled {
+                    if vm.isLoadingWeather {
+                        Text("Locating…")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color.white.opacity(0.48))
+                    } else if let err = vm.weatherError {
+                        Text(err)
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color(red: 1.0, green: 0.58, blue: 0.52).opacity(0.9))
+                    } else if let snap = vm.weatherSnapshot {
+                        HStack(spacing: 5) {
+                            Image(systemName: snap.sfSymbol)
+                                .font(.system(size: 11))
+                                .foregroundStyle(vm.atmosphere.accent)
+                            Text("\(snap.cityName) · \(snap.conditionLabel) · \(snap.formattedTemperature(useFahrenheit: vm.weatherUseFahrenheit))")
+                                .font(.system(size: 11, weight: .medium))
+                                .monospacedDigit()
+                                .foregroundStyle(Color.white.opacity(0.68))
+                        }
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3.5)
+                        .background(Capsule().fill(Color.white.opacity(0.06)))
+                    }
+                } else {
+                    Text("Offline · No network requests")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.white.opacity(0.38))
+                }
+
+                Spacer()
+
+                if vm.weatherEnabled {
+                    // °C / °F Unit Pill
+                    HStack(spacing: 2) {
+                        unitPill("°C", active: !vm.weatherUseFahrenheit) {
+                            vm.weatherUseFahrenheit = false
+                        }
+                        unitPill("°F", active: vm.weatherUseFahrenheit) {
+                            vm.weatherUseFahrenheit = true
+                        }
+                    }
+                    .padding(2)
+                    .background(Capsule().fill(Color.white.opacity(0.06)))
+
+                    Button {
+                        vm.refreshWeather()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundStyle(Color.white.opacity(0.70))
+                            .frame(width: 24, height: 24)
+                            .background(Circle().fill(Color.white.opacity(0.07)))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Refresh weather now")
+                }
+            }
+
+            HStack(spacing: 8) {
+                compactPillToggle(title: "Subtle Clock", icon: "clock", isOn: $vm.showAmbientClock)
+                compactPillToggle(title: "Live Weather", icon: "cloud.sun", isOn: $vm.weatherEnabled)
+                compactPillToggle(
+                    title: "Sync Atmosphere",
+                    icon: "sparkles",
+                    isOn: $vm.syncAtmosphereToWeather,
+                    disabled: !vm.weatherEnabled
+                )
+
+                // Manual City Override (empty = Auto-detect)
+                HStack(spacing: 6) {
+                    Image(systemName: "location")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(vm.weatherEnabled ? vm.atmosphere.accent.opacity(0.85) : Color.white.opacity(0.32))
+
+                    TextField("City (auto-detect if blank)", text: $cityDraft)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Color.white.opacity(0.92))
+                        .onSubmit {
+                            vm.applyWeatherCity(cityDraft)
+                        }
+
+                    if !cityDraft.isEmpty {
+                        Button {
+                            cityDraft = ""
+                            vm.applyWeatherCity("")
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 11))
+                                .foregroundStyle(Color.white.opacity(0.40))
+                        }
+                        .buttonStyle(.plain)
+                        .help("Clear city and return to auto-detect")
+                    }
+
+                    Button {
+                        vm.applyWeatherCity(cityDraft)
+                    } label: {
+                        Text(cityDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Auto" : "Set")
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundStyle(vm.atmosphere.accent)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(vm.atmosphere.accent.opacity(0.16)))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .frame(minWidth: 220, maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(Color.white.opacity(0.055))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.8)
+                        )
+                )
+                .opacity(vm.weatherEnabled ? 1.0 : 0.45)
+                .allowsHitTesting(vm.weatherEnabled)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 13)
+        .liquidGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous), tint: vm.atmosphere.accent, fillOpacity: 0.24)
+    }
+
+    private func unitPill(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 10.5, weight: active ? .semibold : .regular))
+                .foregroundStyle(active ? Color.white : Color.white.opacity(0.48))
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(
+                    Capsule().fill(active ? vm.atmosphere.accent.opacity(0.26) : Color.clear)
+                )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func compactPillToggle(
+        title: String,
+        icon: String,
+        isOn: Binding<Bool>,
+        disabled: Bool = false
+    ) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.18)) {
+                isOn.wrappedValue.toggle()
+            }
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        } label: {
+            HStack(spacing: 5.5) {
+                Image(systemName: icon)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(isOn.wrappedValue ? vm.atmosphere.accent : Color.white.opacity(0.42))
+                Text(title)
+                    .font(.system(size: 11.5, weight: isOn.wrappedValue ? .semibold : .regular))
+                    .foregroundStyle(isOn.wrappedValue ? Color.white : Color.white.opacity(0.56))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 6.5)
+            .background(
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(isOn.wrappedValue ? vm.atmosphere.accent.opacity(0.18) : Color.white.opacity(0.05))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .strokeBorder(
+                                isOn.wrappedValue ? vm.atmosphere.accent.opacity(0.52) : Color.white.opacity(0.09),
+                                lineWidth: 0.85
+                            )
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .opacity(disabled ? 0.42 : 1.0)
     }
 
     // MARK: - Interactive Desktop Anchor Mini-Map
 
     private var anchorMiniMap: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text("Screen Anchor Position")
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.white.opacity(0.74))
                 Spacer()
                 Text("\(vm.compactCorner.title) · \(Int(vm.compactCornerPadding.rounded()))pt")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 10.5, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(vm.atmosphere.accent)
             }
 
             ZStack {
                 // Desktop Display Frame
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: [
@@ -304,7 +501,7 @@ struct SettingsView: View {
                         )
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
                             .strokeBorder(Color.white.opacity(0.14), lineWidth: 0.9)
                     )
 
@@ -341,8 +538,8 @@ struct SettingsView: View {
                         anchorHotspot(.bottomRight)
                     }
                 }
-                .padding(.top, 12)
-                .padding(.bottom, 8)
+                .padding(.top, 11)
+                .padding(.bottom, 7)
                 .padding(.horizontal, 6)
 
                 // Live Animated Mini Solstice Pill
@@ -351,40 +548,40 @@ struct SettingsView: View {
                     HStack(spacing: 4) {
                         Circle()
                             .stroke(vm.atmosphere.accent, lineWidth: 1.5)
-                            .frame(width: 8, height: 8)
+                            .frame(width: 7.5, height: 7.5)
                         VStack(alignment: .leading, spacing: 1.5) {
                             Capsule()
                                 .fill(Color.white.opacity(0.88))
-                                .frame(width: 18, height: 2.5)
+                                .frame(width: 17, height: 2.3)
                             Capsule()
                                 .fill(Color.white.opacity(0.42))
-                                .frame(width: 12, height: 1.8)
+                                .frame(width: 11, height: 1.7)
                         }
                         Spacer(minLength: 2)
                         Circle()
                             .fill(vm.atmosphere.accent)
-                            .frame(width: 6, height: 6)
+                            .frame(width: 5.5, height: 5.5)
                     }
                     .padding(.horizontal, 6)
-                    .frame(width: 62, height: 20)
+                    .frame(width: 60, height: 19)
                     .background(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        RoundedRectangle(cornerRadius: 6.5, style: .continuous)
                             .fill(vm.atmosphere.accent.opacity(0.24))
                             .overlay(
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                RoundedRectangle(cornerRadius: 6.5, style: .continuous)
                                     .strokeBorder(vm.atmosphere.accent.opacity(0.82), lineWidth: 1.0)
                             )
                     )
                     .shadow(color: vm.atmosphere.accent.opacity(0.45), radius: 6)
                     .allowsHitTesting(false)
                 }
-                .padding(.top, 12 + miniMapInset * 0.55)
-                .padding(.bottom, 8 + miniMapInset * 0.65)
+                .padding(.top, 11 + miniMapInset * 0.50)
+                .padding(.bottom, 7 + miniMapInset * 0.60)
                 .padding(.horizontal, miniMapInset)
                 .animation(.spring(response: 0.34, dampingFraction: 0.78), value: vm.compactCorner)
                 .animation(.easeOut(duration: 0.16), value: vm.compactCornerPadding)
             }
-            .frame(height: 112)
+            .frame(height: 94)
         }
     }
 
@@ -396,7 +593,7 @@ struct SettingsView: View {
             }
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         } label: {
-            ZStack(alignment: hotspotDotAlignment(for: corner)) {
+            ZStack(alignment: anchorAlignment(for: corner)) {
                 Color.clear
                 Circle()
                     .fill(isSelected ? Color.clear : Color.white.opacity(0.22))
@@ -404,8 +601,8 @@ struct SettingsView: View {
                         Circle()
                             .strokeBorder(Color.white.opacity(isSelected ? 0.0 : 0.32), lineWidth: 0.8)
                     )
-                    .frame(width: 7, height: 7)
-                    .padding(10)
+                    .frame(width: 6.5, height: 6.5)
+                    .padding(9)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -425,10 +622,6 @@ struct SettingsView: View {
         }
     }
 
-    private func hotspotDotAlignment(for corner: CompactCorner) -> Alignment {
-        anchorAlignment(for: corner)
-    }
-
     private func settingToggleRow(
         title: String,
         subtitle: String?,
@@ -438,11 +631,11 @@ struct SettingsView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.white.opacity(disabled ? 0.40 : 0.90))
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 10))
                         .foregroundStyle(Color.white.opacity(disabled ? 0.25 : 0.45))
                 }
             }
@@ -465,15 +658,15 @@ struct SettingsView: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(isOn.wrappedValue ? vm.atmosphere.accent : Color.white.opacity(0.42))
                 Text(title)
-                    .font(.system(size: 11.5, weight: isOn.wrappedValue ? .semibold : .regular))
+                    .font(.system(size: 11, weight: isOn.wrappedValue ? .semibold : .regular))
                     .foregroundStyle(isOn.wrappedValue ? Color.white : Color.white.opacity(0.56))
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 7)
+            .padding(.vertical, 6.5)
             .padding(.horizontal, 10)
             .background(
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
@@ -497,15 +690,15 @@ struct SettingsView: View {
             vm.applyOpacityPreset(opacity: opacity, blur: blur)
         } label: {
             Text(title)
-                .font(.system(size: 11, weight: active ? .semibold : .regular))
+                .font(.system(size: 10.5, weight: active ? .semibold : .regular))
                 .foregroundStyle(active ? Color.white : Color.white.opacity(0.56))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .padding(.vertical, 5.5)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 9.5, style: .continuous)
                         .fill(active ? vm.atmosphere.accent.opacity(0.22) : Color.white.opacity(0.05))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            RoundedRectangle(cornerRadius: 9.5, style: .continuous)
                                 .strokeBorder(active ? vm.atmosphere.accent.opacity(0.55) : Color.white.opacity(0.08), lineWidth: 0.8)
                         )
                 )

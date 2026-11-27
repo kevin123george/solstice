@@ -110,6 +110,10 @@ struct MainView: View {
                 Text("Solstice")
                     .font(.system(size: 16.5, weight: .regular, design: .serif))
                     .foregroundStyle(Color.white.opacity(0.94))
+
+                if vm.showAmbientClock || (vm.weatherEnabled && vm.weatherSnapshot != nil) {
+                    ambientClockWeatherStrip
+                }
             }
             .padding(.leading, 68)
 
@@ -219,6 +223,51 @@ struct MainView: View {
                 }
                 .buttonStyle(.plain)
                 .help("Studio Preferences (⌘,)")
+            }
+        }
+    }
+
+    private var ambientClockWeatherStrip: some View {
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            HStack(spacing: 7) {
+                Rectangle()
+                    .fill(Color.white.opacity(0.14))
+                    .frame(width: 1, height: 11)
+                    .padding(.leading, 2)
+
+                if vm.showAmbientClock {
+                    Text(context.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))
+                        .font(.system(size: 11.5, weight: .light))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.white.opacity(0.46))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+
+                if vm.weatherEnabled, let weather = vm.weatherSnapshot {
+                    if vm.showAmbientClock {
+                        Text("·")
+                            .font(.system(size: 11, weight: .regular))
+                            .foregroundStyle(Color.white.opacity(0.28))
+                    }
+                    Button {
+                        vm.refreshWeather()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: weather.sfSymbol)
+                                .font(.system(size: 10.5, weight: .regular))
+                                .foregroundStyle(vm.atmosphere.accent.opacity(0.72))
+                            Text(weather.formattedTemperature(useFahrenheit: vm.weatherUseFahrenheit))
+                                .font(.system(size: 11.5, weight: .light))
+                                .monospacedDigit()
+                                .foregroundStyle(Color.white.opacity(0.48))
+                        }
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+                    .buttonStyle(.plain)
+                    .help("\(weather.conditionLabel) · \(weather.cityName) — Click to refresh")
+                }
             }
         }
     }

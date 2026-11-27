@@ -93,10 +93,20 @@ enum ScreenshotExporter {
             }
         }
 
-        // Also export Studio Preferences screenshot
+        // Also export Studio Preferences screenshot with sample weather preview (in-memory only)
+        let savedWeatherEnabled = vm.weatherEnabled
+        let savedWeatherSnapshot = vm.weatherSnapshot
         withTransaction(Transaction(animation: nil)) {
             vm.atmosphereID = .kyotoRain
             vm.mix = Atmosphere.forID(.kyotoRain).defaultMix
+            vm.weatherEnabled = true
+            vm.weatherSnapshot = WeatherSnapshot(
+                temperatureCelsius: 14,
+                weatherCode: 53,
+                isDay: false,
+                cityName: "Kyoto",
+                fetchedAt: Date()
+            )
             vm.isShowingSettings = true
         }
         hosting.needsLayout = true
@@ -109,6 +119,8 @@ enum ScreenshotExporter {
             }
         }
         vm.isShowingSettings = false
+        vm.weatherEnabled = savedWeatherEnabled
+        vm.weatherSnapshot = savedWeatherSnapshot
 
         vm.sessions = originalSessions
     }

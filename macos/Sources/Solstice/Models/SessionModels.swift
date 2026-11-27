@@ -237,6 +237,11 @@ struct SolsticePreferences: Codable, Sendable {
     var compactCornerPadding: Double = 36.0
     var compactAlwaysOnTop: Bool = true
     var compactAllSpaces: Bool = true
+    var showAmbientClock: Bool = true
+    var weatherEnabled: Bool = false
+    var weatherCityOverride: String = ""
+    var weatherUseFahrenheit: Bool = false
+    var syncAtmosphereToWeather: Bool = false
     var savedMixPresets: [SavedMixPreset] = []
     var parkedThoughts: [ParkedThought] = []
 
@@ -261,6 +266,11 @@ struct SolsticePreferences: Codable, Sendable {
         compactCornerPadding = try c.decodeIfPresent(Double.self, forKey: .compactCornerPadding) ?? 36.0
         compactAlwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .compactAlwaysOnTop) ?? true
         compactAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .compactAllSpaces) ?? true
+        showAmbientClock = try c.decodeIfPresent(Bool.self, forKey: .showAmbientClock) ?? true
+        weatherEnabled = try c.decodeIfPresent(Bool.self, forKey: .weatherEnabled) ?? false
+        weatherCityOverride = try c.decodeIfPresent(String.self, forKey: .weatherCityOverride) ?? ""
+        weatherUseFahrenheit = try c.decodeIfPresent(Bool.self, forKey: .weatherUseFahrenheit) ?? false
+        syncAtmosphereToWeather = try c.decodeIfPresent(Bool.self, forKey: .syncAtmosphereToWeather) ?? false
         savedMixPresets = try c.decodeIfPresent([SavedMixPreset].self, forKey: .savedMixPresets) ?? []
         parkedThoughts = try c.decodeIfPresent([ParkedThought].self, forKey: .parkedThoughts) ?? []
     }

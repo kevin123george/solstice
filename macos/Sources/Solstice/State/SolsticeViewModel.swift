@@ -99,6 +99,40 @@ final class SolsticeViewModel {
             }
         }
     }
+
+    // Ambient Clock & Opt-In Live Weather
+    var showAmbientClock: Bool = true {
+        didSet { persistPreferences() }
+    }
+    var weatherEnabled: Bool = false {
+        didSet {
+            persistPreferences()
+            if weatherEnabled {
+                startWeatherLoop()
+            } else {
+                weatherLoopTask?.cancel()
+                weatherLoopTask = nil
+                weatherError = nil
+            }
+        }
+    }
+    var weatherCityOverride: String = "" {
+        didSet { persistPreferences() }
+    }
+    var weatherUseFahrenheit: Bool = false {
+        didSet { persistPreferences() }
+    }
+    var syncAtmosphereToWeather: Bool = false {
+        didSet {
+            persistPreferences()
+            if syncAtmosphereToWeather, let snap = weatherSnapshot, snap.suggestedAtmosphereID != atmosphereID {
+                selectAtmosphere(snap.suggestedAtmosphereID)
+            }
+        }
+    }
+    var weatherSnapshot: WeatherSnapshot?
+    var isLoadingWeather: Bool = false
+    var weatherError: String?
     var isZenChromeHidden: Bool = false
     var isParkThoughtOverlayVisible: Bool = false {
         didSet {
@@ -161,6 +195,7 @@ final class SolsticeViewModel {
     private var meterTask: Task<Void, Never>?
     private var zenIdleTask: Task<Void, Never>?
     private var autoCompactTask: Task<Void, Never>?
+    private var weatherLoopTask: Task<Void, Never>?
     private var savedExpandedFrame: NSRect?
     private var lastBreathAudioValue: Double = -1.0
 
@@ -301,6 +336,11 @@ final class SolsticeViewModel {
         self.compactCornerPadding = prefs.compactCornerPadding
         self.compactAlwaysOnTop = prefs.compactAlwaysOnTop
         self.compactAllSpaces = prefs.compactAllSpaces
+        self.showAmbientClock = prefs.showAmbientClock
+        self.weatherEnabled = prefs.weatherEnabled
+        self.weatherCityOverride = prefs.weatherCityOverride
+        self.weatherUseFahrenheit = prefs.weatherUseFahrenheit
+        self.syncAtmosphereToWeather = prefs.syncAtmosphereToWeather
         self.savedMixPresets = prefs.savedMixPresets
         self.parkedThoughts = prefs.parkedThoughts
         self.sessions = persistence.loadSessions()
@@ -309,6 +349,9 @@ final class SolsticeViewModel {
         startMeterLoop()
         requestNotificationPermissionIfBundled()
         scheduleAutoCompactIfEligible()
+        if weatherEnabled && !CommandLine.arguments.contains("--export-screenshots") {
+            startWeatherLoop()
+        }
     }
 
     // MARK: - Persistence
@@ -332,6 +375,11 @@ final class SolsticeViewModel {
         prefs.compactCornerPadding = compactCornerPadding
         prefs.compactAlwaysOnTop = compactAlwaysOnTop
         prefs.compactAllSpaces = compactAllSpaces
+        prefs.showAmbientClock = showAmbientClock
+        prefs.weatherEnabled = weatherEnabled
+        prefs.weatherCityOverride = weatherCityOverride
+        prefs.weatherUseFahrenheit = weatherUseFahrenheit
+        prefs.syncAtmosphereToWeather = syncAtmosphereToWeather
         prefs.savedMixPresets = savedMixPresets
         prefs.parkedThoughts = parkedThoughts
         persistence.savePreferences(prefs)
@@ -922,6 +970,53 @@ final class SolsticeViewModel {
             return NSPoint(x: midX, y: visibleFrame.minY + bottomPad)
         case .bottomRight:
             return NSPoint(x: visibleFrame.maxX - size.width - padding, y: visibleFrame.minY + bottomPad)
+        }
+    }
+
+    // MARK: - Opt-In Live Weather
+
+    func applyWeatherCity(_ city: String) {
+        weatherCityOverride = city.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !weatherEnabled {
+            weatherEnabled = true
+        } else {
+            refreshWeather()
+        }
+    }
+
+    func refreshWeather() {
+        guard weatherEnabled else { return }
+        let city = weatherCityOverride
+        isLoadingWeather = true
+        weatherError = nil
+        Task { [weak self] in
+            do {
+                let snap = try await WeatherService.fetchWeather(cityOverride: city)
+                guard let self, self.weatherEnabled else { return }
+                self.weatherSnapshot = snap
+                self.isLoadingWeather = false
+                self.weatherError = nil
+                if self.syncAtmosphereToWeather && snap.suggestedAtmosphereID != self.atmosphereID {
+                    self.selectAtmosphere(snap.suggestedAtmosphereID)
+                }
+            } catch {
+                guard let self else { return }
+                self.isLoadingWeather = false
+                self.weatherError = error.localizedDescription
+            }
+        }
+    }
+
+    private func startWeatherLoop() {
+        weatherLoopTask?.cancel()
+        guard !CommandLine.arguments.contains("--export-screenshots") else { return }
+        refreshWeather()
+        weatherLoopTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(20 * 60))
+                guard !Task.isCancelled, let self, self.weatherEnabled else { break }
+                self.refreshWeather()
+            }
         }
     }
 

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../models/atmosphere.dart';
 import '../models/session_models.dart';
 import '../services/native_bridge.dart';
+import '../services/weather_service.dart';
 
 class SolsticeController extends ChangeNotifier {
   final SolsticeNativeBridge _bridge = SolsticeNativeBridge();
@@ -39,12 +40,25 @@ class SolsticeController extends ChangeNotifier {
   bool _isBreathingActive = false;
   DateTime _breathingStart = DateTime.now();
 
+  // Ambient Clock & Opt-In Live Weather
+  bool _showAmbientClock = true;
+  bool _weatherEnabled = false;
+  String _weatherCityOverride = '';
+  bool _weatherUseFahrenheit = false;
+  bool _syncAtmosphereToWeather = false;
+  WeatherSnapshot? _weatherSnapshot;
+  bool _isLoadingWeather = false;
+  String? _weatherError;
+  DateTime _now = DateTime.now();
+
   // Data
   List<FocusSessionRecord> _sessions = [];
   List<ParkedThought> _parkedThoughts = [];
 
   Timer? _countdownTimer;
   Timer? _meterTimer;
+  Timer? _clockTimer;
+  Timer? _weatherTimer;
   String? _storageDir;
   double _lastBreathAudioSent = -1.0;
 
@@ -72,6 +86,17 @@ class SolsticeController extends ChangeNotifier {
   BreathingPattern get breathingPattern => _breathingPattern;
   bool get isBreathingActive => _isBreathingActive;
   DateTime get breathingStart => _breathingStart;
+
+  bool get showAmbientClock => _showAmbientClock;
+  bool get weatherEnabled => _weatherEnabled;
+  String get weatherCityOverride => _weatherCityOverride;
+  bool get weatherUseFahrenheit => _weatherUseFahrenheit;
+  bool get syncAtmosphereToWeather => _syncAtmosphereToWeather;
+  WeatherSnapshot? get weatherSnapshot => _weatherSnapshot;
+  bool get isLoadingWeather => _isLoadingWeather;
+  String? get weatherError => _weatherError;
+  String get currentTimeString =>
+      '${_now.hour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}';
 
   List<FocusSessionRecord> get sessions => List.unmodifiable(_sessions);
   List<ParkedThought> get parkedThoughts => List.unmodifiable(_parkedThoughts);
@@ -182,7 +207,98 @@ class SolsticeController extends ChangeNotifier {
     await _loadFromDisk();
     _syncAudio();
     _startMeterLoop();
+    _startClockLoop();
+    if (_weatherEnabled) {
+      _startWeatherLoop();
+    }
     notifyListeners();
+  }
+
+  void _startClockLoop() {
+    _clockTimer?.cancel();
+    _clockTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      final next = DateTime.now();
+      if (next.minute != _now.minute || next.hour != _now.hour) {
+        _now = next;
+        notifyListeners();
+      }
+    });
+  }
+
+  void setShowAmbientClock(bool value) {
+    _showAmbientClock = value;
+    _savePreferences();
+    notifyListeners();
+  }
+
+  void setWeatherEnabled(bool value) {
+    _weatherEnabled = value;
+    _savePreferences();
+    if (value) {
+      _startWeatherLoop();
+    } else {
+      _weatherTimer?.cancel();
+      _weatherTimer = null;
+      _weatherError = null;
+    }
+    notifyListeners();
+  }
+
+  void setWeatherCityOverride(String city) {
+    _weatherCityOverride = city.trim();
+    _savePreferences();
+    if (!_weatherEnabled) {
+      setWeatherEnabled(true);
+    } else {
+      refreshWeather();
+    }
+  }
+
+  void setWeatherUseFahrenheit(bool value) {
+    _weatherUseFahrenheit = value;
+    _savePreferences();
+    notifyListeners();
+  }
+
+  void setSyncAtmosphereToWeather(bool value) {
+    _syncAtmosphereToWeather = value;
+    _savePreferences();
+    if (value && _weatherSnapshot != null && _weatherSnapshot!.suggestedAtmosphereId != _atmosphereId) {
+      selectAtmosphere(_weatherSnapshot!.suggestedAtmosphereId);
+    } else {
+      notifyListeners();
+    }
+  }
+
+  void _startWeatherLoop() {
+    _weatherTimer?.cancel();
+    refreshWeather();
+    _weatherTimer = Timer.periodic(const Duration(minutes: 20), (_) {
+      if (_weatherEnabled) refreshWeather();
+    });
+  }
+
+  Future<void> refreshWeather() async {
+    if (!_weatherEnabled) return;
+    _isLoadingWeather = true;
+    _weatherError = null;
+    notifyListeners();
+    try {
+      final snap = await WeatherService.fetchWeather(_weatherCityOverride);
+      if (!_weatherEnabled) return;
+      _weatherSnapshot = snap;
+      _isLoadingWeather = false;
+      _weatherError = null;
+      if (_syncAtmosphereToWeather && snap.suggestedAtmosphereId != _atmosphereId) {
+        selectAtmosphere(snap.suggestedAtmosphereId);
+        return;
+      }
+      notifyListeners();
+    } catch (e) {
+      _isLoadingWeather = false;
+      _weatherError = e.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+    }
   }
 
   void selectTab(StudioTab tab) {
@@ -543,6 +659,11 @@ class SolsticeController extends ChangeNotifier {
         _mix = SoundMix.fromJson(map['mix'] as Map<String, dynamic>?);
         _masterVolume = ((map['masterVolume'] as num?) ?? 0.72).toDouble().clamp(0.0, 1.0);
         _isSoundPlaying = (map['isSoundPlaying'] as bool?) ?? true;
+        _showAmbientClock = (map['showAmbientClock'] as bool?) ?? true;
+        _weatherEnabled = (map['weatherEnabled'] as bool?) ?? false;
+        _weatherCityOverride = (map['weatherCityOverride'] as String?) ?? '';
+        _weatherUseFahrenheit = (map['weatherUseFahrenheit'] as bool?) ?? false;
+        _syncAtmosphereToWeather = (map['syncAtmosphereToWeather'] as bool?) ?? false;
         _savedMixPresets = (map['savedMixPresets'] as List<dynamic>?)
                 ?.map((e) => SavedMixPreset.fromJson(e as Map<String, dynamic>))
                 .toList() ??
@@ -573,6 +694,11 @@ class SolsticeController extends ChangeNotifier {
         'mix': _mix.toJson(),
         'masterVolume': _masterVolume,
         'isSoundPlaying': _isSoundPlaying,
+        'showAmbientClock': _showAmbientClock,
+        'weatherEnabled': _weatherEnabled,
+        'weatherCityOverride': _weatherCityOverride,
+        'weatherUseFahrenheit': _weatherUseFahrenheit,
+        'syncAtmosphereToWeather': _syncAtmosphereToWeather,
         'savedMixPresets': _savedMixPresets.map((p) => p.toJson()).toList(),
         'parkedThoughts': _parkedThoughts.map((t) => t.toJson()).toList(),
       }));
@@ -638,6 +764,8 @@ class SolsticeController extends ChangeNotifier {
   void dispose() {
     _countdownTimer?.cancel();
     _meterTimer?.cancel();
+    _clockTimer?.cancel();
+    _weatherTimer?.cancel();
     super.dispose();
   }
 }

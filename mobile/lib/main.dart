@@ -148,19 +148,39 @@ class _SolsticeHomeShellState extends State<SolsticeHomeShell> {
 
                               const Spacer(),
 
-                              GestureDetector(
-                                onTap: _controller.toggleSound,
-                                child: GlassSurface(
-                                  borderRadius: BorderRadius.circular(22),
-                                  tintColor: atm.accent,
-                                  fillColor: Colors.white.withValues(alpha: 0.055),
-                                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-                                  child: _MiniAcousticBars(
-                                    isPlaying: _controller.isSoundPlaying,
-                                    level: _controller.liveAudioLevel,
-                                    accent: atm.accent,
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  GestureDetector(
+                                    onTap: _controller.toggleSound,
+                                    child: GlassSurface(
+                                      borderRadius: BorderRadius.circular(22),
+                                      tintColor: atm.accent,
+                                      fillColor: Colors.white.withValues(alpha: 0.055),
+                                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                                      child: _MiniAcousticBars(
+                                        isPlaying: _controller.isSoundPlaying,
+                                        level: _controller.liveAudioLevel,
+                                        accent: atm.accent,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: 8),
+                                  GestureDetector(
+                                    onTap: () => showMobileSettingsSheet(context, _controller),
+                                    child: GlassSurface(
+                                      borderRadius: BorderRadius.circular(22),
+                                      tintColor: atm.accent,
+                                      fillColor: Colors.white.withValues(alpha: 0.055),
+                                      padding: const EdgeInsets.all(9),
+                                      child: Icon(
+                                        CupertinoIcons.gear_alt,
+                                        size: 16,
+                                        color: Colors.white.withValues(alpha: 0.78),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

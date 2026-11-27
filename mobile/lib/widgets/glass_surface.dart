@@ -446,3 +446,321 @@ Future<void> showParkThoughtSheet(
     },
   );
 }
+
+Future<void> showMobileSettingsSheet(
+  BuildContext context,
+  SolsticeController controller,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetCtx) {
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
+        ),
+        child: AnimatedBuilder(
+          animation: controller,
+          builder: (_, _) {
+            final atm = controller.atmosphere;
+            final resolvedCount =
+                controller.parkedThoughts.where((t) => t.isResolved).length;
+            final volPct = (controller.masterVolume * 100).round();
+
+            return GlassSurface(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+              tintColor: atm.accent,
+              fillColor: const Color(0xFF0A0D16).withValues(alpha: 0.86),
+              blurSigma: 34,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 38,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Text(
+                            'Studio Preferences',
+                            style: solsticeSerifStyle(
+                              fontSize: 22,
+                              color: Colors.white.withValues(alpha: 0.94),
+                            ),
+                          ),
+                          const Spacer(),
+                          GestureDetector(
+                            onTap: () => Navigator.of(sheetCtx).pop(),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 13,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.09),
+                                borderRadius: BorderRadius.circular(99),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.14),
+                                ),
+                              ),
+                              child: Text(
+                                'Done',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+
+                      // Sound & Synthesis section
+                      _SettingsSectionLabel(title: 'ACOUSTICS'),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.09),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  CupertinoIcons.speaker_2_fill,
+                                  size: 15,
+                                  color: atm.accent,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Master Volume',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.88),
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  '$volPct%',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.56),
+                                    fontSize: 12.5,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SliderTheme(
+                              data: SliderTheme.of(sheetCtx).copyWith(
+                                activeTrackColor: atm.accent,
+                                inactiveTrackColor:
+                                    Colors.white.withValues(alpha: 0.12),
+                                thumbColor: Colors.white,
+                                overlayColor:
+                                    atm.accent.withValues(alpha: 0.18),
+                                trackHeight: 3,
+                                thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 7,
+                                ),
+                              ),
+                              child: Slider(
+                                value: controller.masterVolume,
+                                min: 0.0,
+                                max: 1.0,
+                                onChanged: controller.setMasterVolume,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _SettingsActionButton(
+                                    icon: CupertinoIcons.bell_fill,
+                                    label: 'Test Chime',
+                                    accent: atm.accent,
+                                    onTap: controller.previewChime,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _SettingsActionButton(
+                                    icon: CupertinoIcons.arrow_counterclockwise,
+                                    label: 'Reset Mix',
+                                    accent: atm.accent,
+                                    onTap: controller.resetMixToAtmosphere,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Session & Data section
+                      _SettingsSectionLabel(title: 'STUDIO DATA'),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.09),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _SettingsActionButton(
+                                icon: CupertinoIcons.checkmark_circle,
+                                label: resolvedCount > 0
+                                    ? 'Clear Done ($resolvedCount)'
+                                    : 'Clear Done',
+                                accent: atm.accent,
+                                enabled: resolvedCount > 0,
+                                onTap: controller.clearResolvedThoughts,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _SettingsActionButton(
+                                icon: CupertinoIcons.trash,
+                                label: 'Clear History',
+                                accent: const Color(0xFFFF8577),
+                                enabled: controller.sessions.isNotEmpty,
+                                onTap: controller.clearHistory,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Text(
+                            'Solstice Studio · Liquid Glass 2.0',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.38),
+                              fontSize: 11.5,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            'Local-only · Offline DSP',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.34),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+class _SettingsSectionLabel extends StatelessWidget {
+  final String title;
+  const _SettingsSectionLabel({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: TextStyle(
+        color: Colors.white.withValues(alpha: 0.44),
+        fontSize: 10.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.5,
+      ),
+    );
+  }
+}
+
+class _SettingsActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color accent;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _SettingsActionButton({
+    required this.icon,
+    required this.label,
+    required this.accent,
+    this.enabled = true,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final opacity = enabled ? 1.0 : 0.38;
+    return GestureDetector(
+      onTap: enabled ? onTap : null,
+      child: Opacity(
+        opacity: opacity,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.065),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.1),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 14, color: accent),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

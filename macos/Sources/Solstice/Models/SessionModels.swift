@@ -27,6 +27,33 @@ enum StudioTab: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum CompactCorner: String, CaseIterable, Identifiable, Codable, Sendable {
+    case topLeft
+    case topRight
+    case bottomLeft
+    case bottomRight
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .topLeft: "Top Left"
+        case .topRight: "Top Right"
+        case .bottomLeft: "Bottom Left"
+        case .bottomRight: "Bottom Right"
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .topLeft: "TL"
+        case .topRight: "TR"
+        case .bottomLeft: "BL"
+        case .bottomRight: "BR"
+        }
+    }
+}
+
 enum FocusPreset: String, CaseIterable, Identifiable, Sendable {
     case pomodoro
     case deepWork
@@ -198,6 +225,9 @@ struct SolsticePreferences: Codable, Sendable {
     var autoBreakEnabled: Bool = true
     var zenAutoFadeEnabled: Bool = true
     var autoCompactEnabled: Bool = true
+    var autoCompactDelaySeconds: Double = 10.0
+    var compactCorner: CompactCorner = .bottomRight
+    var compactCornerPadding: Double = 36.0
     var savedMixPresets: [SavedMixPreset] = []
     var parkedThoughts: [ParkedThought] = []
 
@@ -216,6 +246,9 @@ struct SolsticePreferences: Codable, Sendable {
         autoBreakEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoBreakEnabled) ?? true
         zenAutoFadeEnabled = try c.decodeIfPresent(Bool.self, forKey: .zenAutoFadeEnabled) ?? true
         autoCompactEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoCompactEnabled) ?? true
+        autoCompactDelaySeconds = try c.decodeIfPresent(Double.self, forKey: .autoCompactDelaySeconds) ?? 10.0
+        compactCorner = try c.decodeIfPresent(CompactCorner.self, forKey: .compactCorner) ?? .bottomRight
+        compactCornerPadding = try c.decodeIfPresent(Double.self, forKey: .compactCornerPadding) ?? 36.0
         savedMixPresets = try c.decodeIfPresent([SavedMixPreset].self, forKey: .savedMixPresets) ?? []
         parkedThoughts = try c.decodeIfPresent([ParkedThought].self, forKey: .parkedThoughts) ?? []
     }

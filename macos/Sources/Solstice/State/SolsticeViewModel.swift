@@ -10,8 +10,19 @@ final class SolsticeViewModel {
     // Navigation & Chrome
     var selectedTab: StudioTab = .focus {
         didSet {
+            isShowingSettings = false
             if selectedTab != .focus {
                 isZenChromeHidden = false
+            }
+        }
+    }
+    var isShowingSettings: Bool = false {
+        didSet {
+            if isShowingSettings {
+                isZenChromeHidden = false
+                autoCompactTask?.cancel()
+            } else {
+                scheduleAutoCompactIfEligible()
             }
         }
     }
@@ -41,6 +52,28 @@ final class SolsticeViewModel {
                 scheduleAutoCompactIfEligible()
             } else {
                 autoCompactTask?.cancel()
+            }
+        }
+    }
+    var autoCompactDelaySeconds: Double = 10.0 {
+        didSet {
+            persistPreferences()
+            scheduleAutoCompactIfEligible()
+        }
+    }
+    var compactCorner: CompactCorner = .bottomRight {
+        didSet {
+            persistPreferences()
+            if isCompactFloatMode {
+                configureMainWindow(compact: true)
+            }
+        }
+    }
+    var compactCornerPadding: Double = 36.0 {
+        didSet {
+            persistPreferences()
+            if isCompactFloatMode {
+                configureMainWindow(compact: true)
             }
         }
     }
@@ -240,6 +273,9 @@ final class SolsticeViewModel {
         self.autoBreakEnabled = prefs.autoBreakEnabled
         self.zenAutoFadeEnabled = prefs.zenAutoFadeEnabled
         self.autoCompactEnabled = prefs.autoCompactEnabled
+        self.autoCompactDelaySeconds = prefs.autoCompactDelaySeconds
+        self.compactCorner = prefs.compactCorner
+        self.compactCornerPadding = prefs.compactCornerPadding
         self.savedMixPresets = prefs.savedMixPresets
         self.parkedThoughts = prefs.parkedThoughts
         self.sessions = persistence.loadSessions()
@@ -265,6 +301,9 @@ final class SolsticeViewModel {
         prefs.autoBreakEnabled = autoBreakEnabled
         prefs.zenAutoFadeEnabled = zenAutoFadeEnabled
         prefs.autoCompactEnabled = autoCompactEnabled
+        prefs.autoCompactDelaySeconds = autoCompactDelaySeconds
+        prefs.compactCorner = compactCorner
+        prefs.compactCornerPadding = compactCornerPadding
         prefs.savedMixPresets = savedMixPresets
         prefs.parkedThoughts = parkedThoughts
         persistence.savePreferences(prefs)
@@ -308,29 +347,31 @@ final class SolsticeViewModel {
     }
 
     func notifyPointerExitedWindow() {
-        scheduleAutoCompactIfEligible(delaySeconds: 8.0)
+        scheduleAutoCompactIfEligible(delaySeconds: max(4.0, autoCompactDelaySeconds * 0.75))
     }
 
-    func scheduleAutoCompactIfEligible(delaySeconds: Double = 12.0) {
+    func scheduleAutoCompactIfEligible(delaySeconds: Double? = nil) {
         autoCompactTask?.cancel()
         guard autoCompactEnabled,
               !isCompactFloatMode,
+              !isShowingSettings,
               !isParkThoughtOverlayVisible,
               !isPopoverOpen,
               !CommandLine.arguments.contains("--export-screenshots")
         else { return }
 
+        let waitSecs = delaySeconds ?? autoCompactDelaySeconds
         autoCompactTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(delaySeconds))
+            try? await Task.sleep(for: .seconds(waitSecs))
             guard !Task.isCancelled, let self else { return }
             guard self.autoCompactEnabled,
                   !self.isCompactFloatMode,
+                  !self.isShowingSettings,
                   !self.isParkThoughtOverlayVisible,
                   !self.isPopoverOpen
             else { return }
-            // Don't interrupt if user is actively typing inside a text field
             if let window = self.mainWindow(), window.firstResponder is NSTextView {
-                self.scheduleAutoCompactIfEligible(delaySeconds: 10.0)
+                self.scheduleAutoCompactIfEligible(delaySeconds: self.autoCompactDelaySeconds)
                 return
             }
             self.enterCompactMode()
@@ -765,32 +806,23 @@ final class SolsticeViewModel {
             ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
 
         if compact {
-            // Remember full studio position before collapsing
             if window.frame.width >= 600 && window.frame.height >= 450 {
                 savedExpandedFrame = window.frame
             }
             let newSize = NSSize(width: 348, height: 108)
-            let rightPadding: CGFloat = 34
-            let bottomPadding: CGFloat = 44
-            let bottomRightOrigin = NSPoint(
-                x: visibleFrame.maxX - newSize.width - rightPadding,
-                y: visibleFrame.minY + bottomPadding
-            )
-            let targetFrame = NSRect(origin: bottomRightOrigin, size: newSize)
+            let pad = CGFloat(compactCornerPadding)
+            let cornerOrigin = compactOrigin(for: newSize, in: visibleFrame, padding: pad)
+            let targetFrame = NSRect(origin: cornerOrigin, size: newSize)
             window.level = .floating
             window.collectionBehavior.insert(.canJoinAllSpaces)
             window.minSize = newSize
             window.maxSize = NSSize(width: 440, height: 130)
             window.setFrame(targetFrame, display: true, animate: true)
 
-            // Re-assert exact bottom-right origin after SwiftUI finishes resizing the window content
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
                 guard self.isCompactFloatMode else { return }
                 let currentSize = window.frame.size
-                let adjustedOrigin = NSPoint(
-                    x: visibleFrame.maxX - currentSize.width - rightPadding,
-                    y: visibleFrame.minY + bottomPadding
-                )
+                let adjustedOrigin = self.compactOrigin(for: currentSize, in: visibleFrame, padding: pad)
                 if abs(window.frame.origin.x - adjustedOrigin.x) > 1 || abs(window.frame.origin.y - adjustedOrigin.y) > 1 {
                     window.setFrameOrigin(adjustedOrigin)
                 }
@@ -819,6 +851,27 @@ final class SolsticeViewModel {
             window.maxSize = NSSize(width: 1800, height: 1400)
             window.setFrame(NSRect(origin: targetOrigin, size: clampedSize), display: true, animate: true)
         }
+    }
+
+    private func compactOrigin(for size: NSSize, in visibleFrame: NSRect, padding: CGFloat) -> NSPoint {
+        let bottomPad = padding + 8
+        switch compactCorner {
+        case .topLeft:
+            return NSPoint(x: visibleFrame.minX + padding, y: visibleFrame.maxY - size.height - padding)
+        case .topRight:
+            return NSPoint(x: visibleFrame.maxX - size.width - padding, y: visibleFrame.maxY - size.height - padding)
+        case .bottomLeft:
+            return NSPoint(x: visibleFrame.minX + padding, y: visibleFrame.minY + bottomPad)
+        case .bottomRight:
+            return NSPoint(x: visibleFrame.maxX - size.width - padding, y: visibleFrame.minY + bottomPad)
+        }
+    }
+
+    func revealDataFolderInFinder() {
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        let folder = appSupport.appendingPathComponent("Solstice", isDirectory: true)
+        NSWorkspace.shared.open(folder)
     }
 
     func showMainWindow() {

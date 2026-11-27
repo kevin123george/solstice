@@ -64,21 +64,26 @@ struct MainView: View {
             Spacer(minLength: 6)
 
             Group {
-                switch vm.selectedTab {
-                case .focus:
-                    FocusTimerView(vm: vm)
-                case .sound:
-                    SoundscapeMixerView(vm: vm)
-                case .breathe:
-                    BreatheView(vm: vm)
-                case .journal:
-                    JournalView(vm: vm)
+                if vm.isShowingSettings {
+                    SettingsView(vm: vm)
+                } else {
+                    switch vm.selectedTab {
+                    case .focus:
+                        FocusTimerView(vm: vm)
+                    case .sound:
+                        SoundscapeMixerView(vm: vm)
+                    case .breathe:
+                        BreatheView(vm: vm)
+                    case .journal:
+                        JournalView(vm: vm)
+                    }
                 }
             }
             .padding(.horizontal, 24)
             .layoutPriority(1)
             .transition(.opacity.combined(with: .scale(scale: 0.985)))
-            .animation(.easeInOut(duration: 0.26), value: vm.selectedTab)
+            .animation(.easeInOut(duration: 0.24), value: vm.selectedTab)
+            .animation(.easeInOut(duration: 0.24), value: vm.isShowingSettings)
 
             Spacer(minLength: 8)
 
@@ -114,12 +119,13 @@ struct MainView: View {
 
             Spacer()
 
-            // Sculptural Liquid Glass Navigation Capsule
+            // Sculptural Liquid Glass Navigation Capsule (4 serene primary tabs)
             HStack(spacing: 4) {
                 ForEach(StudioTab.allCases) { tab in
-                    let selected = vm.selectedTab == tab
+                    let selected = !vm.isShowingSettings && vm.selectedTab == tab
                     Button {
                         withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                            vm.isShowingSettings = false
                             vm.selectedTab = tab
                         }
                     } label: {
@@ -202,6 +208,24 @@ struct MainView: View {
                 }
                 .buttonStyle(.plain)
                 .help("Compact Floating Mode (⌘⇧F)")
+
+                Button {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        vm.isShowingSettings.toggle()
+                    }
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(vm.isShowingSettings ? vm.atmosphere.accent : Color.white.opacity(0.68))
+                        .frame(width: 30, height: 30)
+                        .liquidGlass(
+                            in: Circle(),
+                            tint: vm.isShowingSettings ? vm.atmosphere.accent : .white,
+                            fillOpacity: vm.isShowingSettings ? 0.24 : 0.14
+                        )
+                }
+                .buttonStyle(.plain)
+                .help("Studio Preferences (⌘,)")
             }
         }
     }

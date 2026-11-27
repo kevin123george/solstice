@@ -38,6 +38,18 @@ struct SolsticeApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 940, height: 680)
         .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Studio Preferences…") {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        if vm.isCompactFloatMode {
+                            vm.exitCompactMode()
+                        }
+                        vm.isShowingSettings.toggle()
+                    }
+                }
+                .keyboardShortcut(",", modifiers: .command)
+            }
+
             CommandMenu("Studio") {
                 Button(vm.isTimerRunning ? "Pause Focus" : "Begin Focus") {
                     vm.toggleTimer()

@@ -104,9 +104,10 @@ Synthesized live in real time on the native audio render thread with **zero thir
 - **Guided Breathwork Sanctuary**: 12-petal counter-rotating sacred-geometry glass mandala supporting *Calm 4·7·8*, *Box 4·4·4·4*, and *Resonant 5·5*.
 - **Focus Rhythm & Insights**: Daily totals, streaks, 7-day capsule bar chart, 12-week consistency heatmap, completed intentions, and parked thoughts review.
 - **macOS Exclusives**:
+  - **Studio Preferences (`⌘,`)**: Dedicated frosted preferences view (via the top-right gear orb) for glass & atmosphere tuning, Auto-Compact floating behavior (idle delay, 4-corner anchor, and screen-edge padding), break reminders, and local data folder access.
   - **Fine-Grained Glass & Opacity Controls**: One-click **Crystal / Frosted / Smoked / Deep** presets, continuous **Backdrop Opacity** (`8%`–`100%`), **Atmosphere Glow** slider, and native behind-window **Frosted Desktop Blur** (`NSVisualEffectView`).
   - **Zen Auto-Fade (`⌘⇧Z`)**: Fades away all chrome after ~4s of cursor stillness while in focus.
-  - **Compact Floating Mode (`⌘⇧F`)**: Always-on-top mini-player pill.
+  - **Auto-Compact Floating Mode (`⌘⇧F`)**: Automatically shrinks into an always-on-top mini-player pill anchored to your chosen corner (bottom-right by default with customizable margin) when idle.
   - **Rich Menu Bar Popover**: Live countdown ring, 5-pearl atmosphere switcher, volume & opacity sliders, and inline thought capture.
 
 ---
@@ -187,6 +188,7 @@ flutter run -d android
 | `⌘[` / `⌘]` | Decrease / Increase backdrop opacity (`10%` steps) |
 | `⌘⇧Z` | Toggle Zen Auto-Fade |
 | `⌘⇧F` | Toggle Compact Floating Mode |
+| `⌘,` | Open / Close Studio Preferences |
 | `⌘1` – `⌘4` | Switch tabs (Focus / Soundscape / Breathe / Rhythm) |
 | `⌘⌥1` – `⌘⌥5` | Switch atmosphere |
 

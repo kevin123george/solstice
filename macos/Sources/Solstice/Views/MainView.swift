@@ -5,7 +5,6 @@ struct MainView: View {
     @Bindable var vm: SolsticeViewModel
     @State private var hoveredAtmosphere: AtmosphereID?
     @State private var pointerLocation: CGPoint?
-    @State private var showOpacityPopover = false
 
     var body: some View {
         ZStack {
@@ -43,9 +42,6 @@ struct MainView: View {
                 pointerLocation = nil
                 vm.notifyPointerExitedWindow()
             }
-        }
-        .onChange(of: showOpacityPopover) { _, isOpen in
-            vm.isPopoverOpen = isOpen
         }
         .background(WindowChromeConfigurator())
         .preferredColorScheme(.dark)
@@ -179,7 +175,7 @@ struct MainView: View {
                 .help("Toggle Soundscape (⌘M)")
 
                 Button {
-                    showOpacityPopover.toggle()
+                    vm.toggleTranslucentGlass()
                 } label: {
                     Image(systemName: vm.isTranslucentGlass ? "square.on.square.intersection.dashed" : "square.on.square")
                         .font(.system(size: 12, weight: .medium))
@@ -192,10 +188,7 @@ struct MainView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .help("Glass & Opacity Controls (⌘G / ⌘[ / ⌘])")
-                .popover(isPresented: $showOpacityPopover, arrowEdge: .bottom) {
-                    GlassOpacityPopover(vm: vm)
-                }
+                .help("Toggle Translucent Glass (⌘G)")
 
                 Button {
                     vm.toggleCompactMode()
@@ -288,119 +281,6 @@ struct MainView: View {
             .padding(5)
             .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.28)
         }
-    }
-}
-
-private struct GlassOpacityPopover: View {
-    @Bindable var vm: SolsticeViewModel
-
-    private var shownOpacityPercent: Int {
-        Int(((vm.isTranslucentGlass ? vm.backdropOpacity : 1.0) * 100).rounded())
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Glass & Opacity")
-                    .font(.system(size: 15, design: .serif))
-                    .foregroundStyle(Color.white)
-                Spacer()
-                Text("\(shownOpacityPercent)%")
-                    .font(.system(size: 11.5, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(vm.atmosphere.accent)
-            }
-
-            // Quick Opacity Mood Presets
-            HStack(spacing: 6) {
-                presetChip("Crystal", opacity: 0.16, blur: false)
-                presetChip("Frosted", opacity: 0.38, blur: true)
-                presetChip("Smoked", opacity: 0.65, blur: true)
-                presetChip("Deep", opacity: 1.0, blur: true)
-            }
-
-            // Continuous Backdrop Opacity Slider
-            VStack(alignment: .leading, spacing: 5) {
-                HStack {
-                    Text("Backdrop Opacity")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.68))
-                    Spacer()
-                    Text("⌘[ / ⌘]")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Color.white.opacity(0.36))
-                }
-                Slider(
-                    value: Binding(
-                        get: { vm.isTranslucentGlass ? vm.backdropOpacity : 1.0 },
-                        set: { vm.setBackdropOpacity($0) }
-                    ),
-                    in: 0.08...1.0
-                )
-                .tint(vm.atmosphere.accent)
-            }
-
-            // Atmosphere Particles / Aurora Intensity Slider
-            VStack(alignment: .leading, spacing: 5) {
-                HStack {
-                    Text("Atmosphere Glow")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.68))
-                    Spacer()
-                    Text("\(Int((vm.atmosphereIntensity * 100).rounded()))%")
-                        .font(.system(size: 10.5))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.white.opacity(0.48))
-                }
-                Slider(value: $vm.atmosphereIntensity, in: 0.2...1.0)
-                    .tint(vm.atmosphere.secondaryAccent)
-            }
-
-            Divider()
-                .overlay(Color.white.opacity(0.10))
-
-            // Native macOS Vibrancy Blur Toggle
-            Toggle(isOn: $vm.desktopBlurEnabled) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Frosted Desktop Blur")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.88))
-                    Text("Turn off for crystal see-through overlay")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Color.white.opacity(0.45))
-                }
-            }
-            .toggleStyle(.switch)
-            .controlSize(.small)
-            .tint(vm.atmosphere.accent)
-        }
-        .padding(16)
-        .frame(width: 268)
-        .background(vm.atmosphere.baseTop.opacity(0.95))
-        .preferredColorScheme(.dark)
-    }
-
-    private func presetChip(_ title: String, opacity: Double, blur: Bool) -> some View {
-        let current = vm.isTranslucentGlass ? vm.backdropOpacity : 1.0
-        let active = abs(current - opacity) < 0.06 && (opacity >= 0.99 || vm.desktopBlurEnabled == blur)
-        return Button {
-            vm.applyOpacityPreset(opacity: opacity, blur: blur)
-        } label: {
-            Text(title)
-                .font(.system(size: 11, weight: active ? .semibold : .regular))
-                .foregroundStyle(active ? Color.white : Color.white.opacity(0.58))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(active ? vm.atmosphere.accent.opacity(0.24) : Color.white.opacity(0.06))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .strokeBorder(active ? vm.atmosphere.accent.opacity(0.55) : Color.white.opacity(0.10), lineWidth: 0.8)
-                        )
-                )
-        }
-        .buttonStyle(.plain)
     }
 }
 

@@ -114,7 +114,7 @@ Synthesized live in real time on the native audio render thread with **zero thir
   - **Fine-Grained Glass & Opacity Controls**: One-click **Crystal / Frosted / Smoked / Deep** presets, continuous **Backdrop Opacity** (`8%`–`100%`), **Atmosphere Glow** slider, and native behind-window **Frosted Desktop Blur** (`NSVisualEffectView`).
   - **Zen Auto-Fade (`⌘⇧Z`)**: Fades away all chrome after ~4s of cursor stillness while in focus.
   - **Auto-Compact Floating Mode (`⌘⇧F`)**: Automatically shrinks into an always-on-top mini-player pill anchored to your chosen corner (bottom-right by default with customizable margin) when idle.
-  - **Rich Menu Bar Popover**: Live countdown ring, 5-pearl atmosphere switcher, volume & opacity sliders, and inline thought capture.
+  - **Rich Menu Bar Popover**: Live countdown ring, 5-pearl atmosphere switcher, volume slider, translucent glass toggle, and inline thought capture.
 
 ---
 

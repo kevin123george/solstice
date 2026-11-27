@@ -163,35 +163,33 @@ struct MenuBarPopoverView: View {
                 .padding(.vertical, 7)
                 .liquidGlass(in: RoundedRectangle(cornerRadius: 13, style: .continuous), tint: vm.atmosphere.accent, fillOpacity: 0.14)
 
-                // Compact Window Glass Opacity Slider
+                // Translucent Desktop Glass Toggle (fine-grained opacity lives in Studio Preferences)
                 HStack(spacing: 10) {
-                    Button {
-                        vm.isTranslucentGlass.toggle()
-                    } label: {
-                        Image(systemName: vm.isTranslucentGlass ? "square.on.square.intersection.dashed" : "square.on.square")
-                            .font(.system(size: 12))
-                            .foregroundStyle(vm.isTranslucentGlass ? vm.atmosphere.accent : Color.white.opacity(0.45))
-                    }
-                    .buttonStyle(.plain)
-                    .help("Toggle Translucent Glass")
+                    Image(systemName: vm.isTranslucentGlass ? "square.on.square.intersection.dashed" : "square.on.square")
+                        .font(.system(size: 12))
+                        .foregroundStyle(vm.isTranslucentGlass ? vm.atmosphere.accent : Color.white.opacity(0.48))
 
-                    Slider(
-                        value: Binding(
-                            get: { vm.isTranslucentGlass ? vm.backdropOpacity : 1.0 },
-                            set: { vm.setBackdropOpacity($0) }
-                        ),
-                        in: 0.08...1.0
-                    )
+                    Text("Translucent Glass")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.86))
+
+                    Spacer()
+
+                    Toggle("", isOn: Binding(
+                        get: { vm.isTranslucentGlass },
+                        set: { newValue in
+                            if newValue != vm.isTranslucentGlass {
+                                vm.toggleTranslucentGlass()
+                            }
+                        }
+                    ))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
                     .tint(vm.atmosphere.accent)
-
-                    Text("\(Int(((vm.isTranslucentGlass ? vm.backdropOpacity : 1.0) * 100).rounded()))%")
-                        .font(.system(size: 10.5))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.white.opacity(0.55))
-                        .frame(width: 30, alignment: .trailing)
                 }
                 .padding(.horizontal, 11)
-                .padding(.vertical, 6)
+                .padding(.vertical, 7)
                 .liquidGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous), tint: .white, fillOpacity: 0.12)
 
                 // Quick Park a Thought Input

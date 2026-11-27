@@ -82,7 +82,14 @@ struct SolsticeApp: App {
 
                 Divider()
 
-                Toggle("Translucent Desktop Glass", isOn: $vm.isTranslucentGlass)
+                Toggle("Translucent Desktop Glass", isOn: Binding(
+                    get: { vm.isTranslucentGlass },
+                    set: { newValue in
+                        if newValue != vm.isTranslucentGlass {
+                            vm.toggleTranslucentGlass()
+                        }
+                    }
+                ))
                     .keyboardShortcut("g", modifiers: .command)
 
                 Button("More Transparent") {
@@ -98,7 +105,7 @@ struct SolsticeApp: App {
                 Toggle("Zen Auto-Fade While Focused", isOn: $vm.zenAutoFadeEnabled)
                     .keyboardShortcut("z", modifiers: [.command, .shift])
 
-                Toggle("Auto-Compact to Bottom-Right When Idle", isOn: $vm.autoCompactEnabled)
+                Toggle("Auto-Compact When Idle", isOn: $vm.autoCompactEnabled)
 
                 Toggle("Suggest Break After Focus", isOn: $vm.autoBreakEnabled)
 

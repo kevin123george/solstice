@@ -337,6 +337,20 @@ final class SolsticeViewModel {
         persistence.savePreferences(prefs)
     }
 
+    func toggleTranslucentGlass() {
+        withAnimation(.easeInOut(duration: 0.28)) {
+            if isTranslucentGlass {
+                isTranslucentGlass = false
+            } else {
+                if backdropOpacity >= 0.99 {
+                    backdropOpacity = 0.45
+                }
+                isTranslucentGlass = true
+            }
+        }
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
     func setBackdropOpacity(_ value: Double) {
         let clamped = min(1.0, max(0.08, value))
         backdropOpacity = clamped

@@ -34,10 +34,34 @@ final class SolsticeViewModel {
             persistPreferences()
         }
     }
+    var autoCompactEnabled: Bool = true {
+        didSet {
+            persistPreferences()
+            if autoCompactEnabled {
+                scheduleAutoCompactIfEligible()
+            } else {
+                autoCompactTask?.cancel()
+            }
+        }
+    }
     var isZenChromeHidden: Bool = false
     var isParkThoughtOverlayVisible: Bool = false {
         didSet {
-            if isParkThoughtOverlayVisible { isZenChromeHidden = false }
+            if isParkThoughtOverlayVisible {
+                isZenChromeHidden = false
+                autoCompactTask?.cancel()
+            } else {
+                scheduleAutoCompactIfEligible()
+            }
+        }
+    }
+    var isPopoverOpen: Bool = false {
+        didSet {
+            if isPopoverOpen {
+                autoCompactTask?.cancel()
+            } else {
+                scheduleAutoCompactIfEligible()
+            }
         }
     }
 
@@ -81,6 +105,8 @@ final class SolsticeViewModel {
     private var timerTask: Task<Void, Never>?
     private var meterTask: Task<Void, Never>?
     private var zenIdleTask: Task<Void, Never>?
+    private var autoCompactTask: Task<Void, Never>?
+    private var savedExpandedFrame: NSRect?
     private var lastBreathAudioValue: Double = -1.0
 
     var atmosphere: Atmosphere {
@@ -213,6 +239,7 @@ final class SolsticeViewModel {
         self.atmosphereIntensity = prefs.atmosphereIntensity
         self.autoBreakEnabled = prefs.autoBreakEnabled
         self.zenAutoFadeEnabled = prefs.zenAutoFadeEnabled
+        self.autoCompactEnabled = prefs.autoCompactEnabled
         self.savedMixPresets = prefs.savedMixPresets
         self.parkedThoughts = prefs.parkedThoughts
         self.sessions = persistence.loadSessions()
@@ -220,6 +247,7 @@ final class SolsticeViewModel {
         syncAudio()
         startMeterLoop()
         requestNotificationPermissionIfBundled()
+        scheduleAutoCompactIfEligible()
     }
 
     // MARK: - Persistence
@@ -236,6 +264,7 @@ final class SolsticeViewModel {
         prefs.atmosphereIntensity = atmosphereIntensity
         prefs.autoBreakEnabled = autoBreakEnabled
         prefs.zenAutoFadeEnabled = zenAutoFadeEnabled
+        prefs.autoCompactEnabled = autoCompactEnabled
         prefs.savedMixPresets = savedMixPresets
         prefs.parkedThoughts = parkedThoughts
         persistence.savePreferences(prefs)
@@ -266,7 +295,7 @@ final class SolsticeViewModel {
         NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
     }
 
-    // MARK: - Zen Auto-Fade
+    // MARK: - Zen Auto-Fade & Auto-Compact Inactivity
 
     func notifyPointerActivity() {
         if isZenChromeHidden {
@@ -275,6 +304,37 @@ final class SolsticeViewModel {
             }
         }
         scheduleZenFadeIfEligible()
+        scheduleAutoCompactIfEligible()
+    }
+
+    func notifyPointerExitedWindow() {
+        scheduleAutoCompactIfEligible(delaySeconds: 8.0)
+    }
+
+    func scheduleAutoCompactIfEligible(delaySeconds: Double = 12.0) {
+        autoCompactTask?.cancel()
+        guard autoCompactEnabled,
+              !isCompactFloatMode,
+              !isParkThoughtOverlayVisible,
+              !isPopoverOpen,
+              !CommandLine.arguments.contains("--export-screenshots")
+        else { return }
+
+        autoCompactTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delaySeconds))
+            guard !Task.isCancelled, let self else { return }
+            guard self.autoCompactEnabled,
+                  !self.isCompactFloatMode,
+                  !self.isParkThoughtOverlayVisible,
+                  !self.isPopoverOpen
+            else { return }
+            // Don't interrupt if user is actively typing inside a text field
+            if let window = self.mainWindow(), window.firstResponder is NSTextView {
+                self.scheduleAutoCompactIfEligible(delaySeconds: 10.0)
+                return
+            }
+            self.enterCompactMode()
+        }
     }
 
     func scheduleZenFadeIfEligible() {
@@ -665,45 +725,84 @@ final class SolsticeViewModel {
         return 0.34
     }
 
-    // MARK: - Compact Floating Mode
+    // MARK: - Compact Floating Mode (Anchored to Bottom-Left Corner)
+
+    private func mainWindow() -> NSWindow? {
+        NSApp.windows.first(where: { $0.identifier?.rawValue == "solstice-main" || $0.title == "Solstice" || $0.canBecomeMain })
+    }
+
+    func enterCompactMode() {
+        guard !isCompactFloatMode else { return }
+        autoCompactTask?.cancel()
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.84)) {
+            isCompactFloatMode = true
+            isZenChromeHidden = false
+            isParkThoughtOverlayVisible = false
+        }
+        configureMainWindow(compact: true)
+    }
+
+    func exitCompactMode() {
+        guard isCompactFloatMode else { return }
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.84)) {
+            isCompactFloatMode = false
+        }
+        configureMainWindow(compact: false)
+        scheduleAutoCompactIfEligible()
+    }
 
     func toggleCompactMode() {
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
-            isCompactFloatMode.toggle()
-            if isCompactFloatMode {
-                isZenChromeHidden = false
-                isParkThoughtOverlayVisible = false
-            }
+        if isCompactFloatMode {
+            exitCompactMode()
+        } else {
+            enterCompactMode()
         }
-        configureMainWindow(compact: isCompactFloatMode)
     }
 
     func configureMainWindow(compact: Bool) {
-        guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "solstice-main" || $0.title == "Solstice" || $0.canBecomeMain }) else {
-            return
-        }
+        guard let window = mainWindow() else { return }
+        let visibleFrame = (window.screen ?? NSScreen.main)?.visibleFrame
+            ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+
         if compact {
-            let currentFrame = window.frame
-            let newSize = NSSize(width: 356, height: 126)
-            let newOrigin = NSPoint(
-                x: currentFrame.maxX - newSize.width,
-                y: currentFrame.maxY - newSize.height
+            // Remember full studio position before collapsing
+            if window.frame.width >= 600 && window.frame.height >= 450 {
+                savedExpandedFrame = window.frame
+            }
+            let newSize = NSSize(width: 348, height: 112)
+            let padding: CGFloat = 20
+            let bottomLeftOrigin = NSPoint(
+                x: visibleFrame.minX + padding,
+                y: visibleFrame.minY + padding
             )
             window.level = .floating
+            window.collectionBehavior.insert(.canJoinAllSpaces)
             window.minSize = newSize
-            window.maxSize = NSSize(width: 440, height: 150)
-            window.setFrame(NSRect(origin: newOrigin, size: newSize), display: true, animate: true)
+            window.maxSize = NSSize(width: 440, height: 144)
+            window.setFrame(NSRect(origin: bottomLeftOrigin, size: newSize), display: true, animate: true)
         } else {
-            let currentFrame = window.frame
-            let newSize = NSSize(width: 920, height: 660)
-            let newOrigin = NSPoint(
-                x: max(40, currentFrame.maxX - newSize.width),
-                y: max(40, currentFrame.maxY - newSize.height)
+            let restoredSize = savedExpandedFrame?.size ?? NSSize(width: 940, height: 680)
+            let clampedSize = NSSize(
+                width: max(820, restoredSize.width),
+                height: max(620, restoredSize.height)
             )
+            let targetOrigin: NSPoint
+            if let saved = savedExpandedFrame {
+                targetOrigin = NSPoint(
+                    x: min(max(visibleFrame.minX + 20, saved.origin.x), visibleFrame.maxX - clampedSize.width - 20),
+                    y: min(max(visibleFrame.minY + 20, saved.origin.y), visibleFrame.maxY - clampedSize.height - 20)
+                )
+            } else {
+                targetOrigin = NSPoint(
+                    x: visibleFrame.midX - clampedSize.width / 2,
+                    y: visibleFrame.midY - clampedSize.height / 2
+                )
+            }
             window.level = .normal
-            window.minSize = NSSize(width: 780, height: 580)
+            window.collectionBehavior.remove(.canJoinAllSpaces)
+            window.minSize = NSSize(width: 820, height: 620)
             window.maxSize = NSSize(width: 1800, height: 1400)
-            window.setFrame(NSRect(origin: newOrigin, size: newSize), display: true, animate: true)
+            window.setFrame(NSRect(origin: targetOrigin, size: clampedSize), display: true, animate: true)
         }
     }
 

@@ -197,6 +197,7 @@ struct SolsticePreferences: Codable, Sendable {
     var atmosphereIntensity: Double = 1.0
     var autoBreakEnabled: Bool = true
     var zenAutoFadeEnabled: Bool = true
+    var autoCompactEnabled: Bool = true
     var savedMixPresets: [SavedMixPreset] = []
     var parkedThoughts: [ParkedThought] = []
 
@@ -214,6 +215,7 @@ struct SolsticePreferences: Codable, Sendable {
         atmosphereIntensity = try c.decodeIfPresent(Double.self, forKey: .atmosphereIntensity) ?? 1.0
         autoBreakEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoBreakEnabled) ?? true
         zenAutoFadeEnabled = try c.decodeIfPresent(Bool.self, forKey: .zenAutoFadeEnabled) ?? true
+        autoCompactEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoCompactEnabled) ?? true
         savedMixPresets = try c.decodeIfPresent([SavedMixPreset].self, forKey: .savedMixPresets) ?? []
         parkedThoughts = try c.decodeIfPresent([ParkedThought].self, forKey: .parkedThoughts) ?? []
     }

@@ -41,7 +41,11 @@ struct MainView: View {
                 vm.notifyPointerActivity()
             case .ended:
                 pointerLocation = nil
+                vm.notifyPointerExitedWindow()
             }
+        }
+        .onChange(of: showOpacityPopover) { _, isOpen in
+            vm.isPopoverOpen = isOpen
         }
         .background(WindowChromeConfigurator())
         .preferredColorScheme(.dark)

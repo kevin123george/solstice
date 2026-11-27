@@ -30,7 +30,7 @@ struct SolsticeApp: App {
     var body: some Scene {
         WindowGroup("Solstice", id: "main") {
             MainView(vm: vm)
-                .frame(minWidth: vm.isCompactFloatMode ? 356 : 820, minHeight: vm.isCompactFloatMode ? 126 : 620)
+                .frame(minWidth: vm.isCompactFloatMode ? 348 : 820, minHeight: vm.isCompactFloatMode ? 112 : 620)
                 .onAppear {
                     _ = ScreenshotExporter.runIfRequested(vm: vm)
                 }
@@ -85,6 +85,8 @@ struct SolsticeApp: App {
 
                 Toggle("Zen Auto-Fade While Focused", isOn: $vm.zenAutoFadeEnabled)
                     .keyboardShortcut("z", modifiers: [.command, .shift])
+
+                Toggle("Auto-Compact to Bottom-Left When Idle", isOn: $vm.autoCompactEnabled)
 
                 Toggle("Suggest Break After Focus", isOn: $vm.autoBreakEnabled)
 

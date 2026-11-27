@@ -8,13 +8,16 @@ struct MainView: View {
     @State private var showVolumePopover = false
 
     var body: some View {
-        ZStack {
+        let effectiveTranslucent = (vm.isCompactFloatMode && vm.compactOpaqueMode) ? false : vm.isTranslucentGlass
+        let effectiveOpacity = (vm.isCompactFloatMode && vm.compactOpaqueMode) ? 1.0 : vm.backdropOpacity
+
+        return ZStack {
             AtmosphericCanvasView(
                 atmosphere: vm.atmosphere,
                 audioLevel: vm.isSoundPlaying ? vm.liveAudioLevel : 0,
                 isCompact: vm.isCompactFloatMode,
-                isTranslucentGlass: vm.isTranslucentGlass,
-                backdropOpacity: vm.backdropOpacity,
+                isTranslucentGlass: effectiveTranslucent,
+                backdropOpacity: effectiveOpacity,
                 desktopBlurEnabled: vm.desktopBlurEnabled,
                 atmosphereIntensity: vm.atmosphereIntensity,
                 pointerLocation: pointerLocation

@@ -254,9 +254,9 @@ struct SettingsView: View {
                     Spacer(minLength: 0)
 
                     // Floating Window Behavior Pills
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         behaviorToggleChip(
-                            title: "Always on Top",
+                            title: "On Top",
                             icon: "pin.fill",
                             isOn: $vm.compactAlwaysOnTop
                         )
@@ -264,6 +264,11 @@ struct SettingsView: View {
                             title: "All Spaces",
                             icon: "squares.leading.rectangle",
                             isOn: $vm.compactAllSpaces
+                        )
+                        behaviorToggleChip(
+                            title: "Opaque",
+                            icon: "square.fill",
+                            isOn: $vm.compactOpaqueMode
                         )
                     }
                 }

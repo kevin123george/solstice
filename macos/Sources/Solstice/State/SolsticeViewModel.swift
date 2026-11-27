@@ -99,6 +99,9 @@ final class SolsticeViewModel {
             }
         }
     }
+    var compactOpaqueMode: Bool = true {
+        didSet { persistPreferences() }
+    }
 
     // Ambient Clock & Opt-In Live Weather
     var showAmbientClock: Bool = true {
@@ -336,6 +339,7 @@ final class SolsticeViewModel {
         self.compactCornerPadding = prefs.compactCornerPadding
         self.compactAlwaysOnTop = prefs.compactAlwaysOnTop
         self.compactAllSpaces = prefs.compactAllSpaces
+        self.compactOpaqueMode = prefs.compactOpaqueMode
         self.showAmbientClock = prefs.showAmbientClock
         self.weatherEnabled = prefs.weatherEnabled
         self.weatherCityOverride = prefs.weatherCityOverride
@@ -375,6 +379,7 @@ final class SolsticeViewModel {
         prefs.compactCornerPadding = compactCornerPadding
         prefs.compactAlwaysOnTop = compactAlwaysOnTop
         prefs.compactAllSpaces = compactAllSpaces
+        prefs.compactOpaqueMode = compactOpaqueMode
         prefs.showAmbientClock = showAmbientClock
         prefs.weatherEnabled = weatherEnabled
         prefs.weatherCityOverride = weatherCityOverride

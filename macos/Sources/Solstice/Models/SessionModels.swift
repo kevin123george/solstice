@@ -281,6 +281,7 @@ struct SolsticePreferences: Codable, Sendable {
     var compactCornerPadding: Double = 36.0
     var compactAlwaysOnTop: Bool = true
     var compactAllSpaces: Bool = true
+    var compactOpaqueMode: Bool = true
     var showAmbientClock: Bool = true
     var weatherEnabled: Bool = false
     var weatherCityOverride: String = ""
@@ -310,6 +311,7 @@ struct SolsticePreferences: Codable, Sendable {
         compactCornerPadding = try c.decodeIfPresent(Double.self, forKey: .compactCornerPadding) ?? 36.0
         compactAlwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .compactAlwaysOnTop) ?? true
         compactAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .compactAllSpaces) ?? true
+        compactOpaqueMode = try c.decodeIfPresent(Bool.self, forKey: .compactOpaqueMode) ?? true
         showAmbientClock = try c.decodeIfPresent(Bool.self, forKey: .showAmbientClock) ?? true
         weatherEnabled = try c.decodeIfPresent(Bool.self, forKey: .weatherEnabled) ?? false
         weatherCityOverride = try c.decodeIfPresent(String.self, forKey: .weatherCityOverride) ?? ""

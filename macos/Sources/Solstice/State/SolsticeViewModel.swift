@@ -175,6 +175,9 @@ final class SolsticeViewModel {
     var autoBreakEnabled: Bool = true {
         didSet { persistPreferences() }
     }
+    var pauseSoundWithTimer: Bool = true {
+        didSet { persistPreferences() }
+    }
     var intention: String = ""
     var showCompletionCelebration: Bool = false
     var lastCompletedIntention: String = ""
@@ -201,6 +204,7 @@ final class SolsticeViewModel {
     private var weatherLoopTask: Task<Void, Never>?
     private var savedExpandedFrame: NSRect?
     private var lastBreathAudioValue: Double = -1.0
+    private var soundPausedByTimer: Bool = false
 
     var atmosphere: Atmosphere {
         Atmosphere.forID(atmosphereID)
@@ -331,6 +335,7 @@ final class SolsticeViewModel {
         self.desktopBlurEnabled = prefs.desktopBlurEnabled
         self.atmosphereIntensity = prefs.atmosphereIntensity
         self.autoBreakEnabled = prefs.autoBreakEnabled
+        self.pauseSoundWithTimer = prefs.pauseSoundWithTimer
         self.zenAutoFadeEnabled = prefs.zenAutoFadeEnabled
         self.autoCompactEnabled = prefs.autoCompactEnabled
         self.autoCompactOnlyWhileRunning = prefs.autoCompactOnlyWhileRunning
@@ -371,6 +376,7 @@ final class SolsticeViewModel {
         prefs.desktopBlurEnabled = desktopBlurEnabled
         prefs.atmosphereIntensity = atmosphereIntensity
         prefs.autoBreakEnabled = autoBreakEnabled
+        prefs.pauseSoundWithTimer = pauseSoundWithTimer
         prefs.zenAutoFadeEnabled = zenAutoFadeEnabled
         prefs.autoCompactEnabled = autoCompactEnabled
         prefs.autoCompactOnlyWhileRunning = autoCompactOnlyWhileRunning
@@ -556,6 +562,7 @@ final class SolsticeViewModel {
         masterVolume = clamped
         if !isSoundPlaying && clamped > 0.01 {
             isSoundPlaying = true
+            soundPausedByTimer = false
         }
         syncAudio()
         persistPreferences()
@@ -563,6 +570,7 @@ final class SolsticeViewModel {
 
     func toggleSound() {
         isSoundPlaying.toggle()
+        soundPausedByTimer = false
         syncAudio()
         persistPreferences()
         NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
@@ -725,6 +733,11 @@ final class SolsticeViewModel {
         showCompletionCelebration = false
         suggestedBreakReady = false
         isTimerRunning = true
+        if pauseSoundWithTimer && soundPausedByTimer {
+            isSoundPlaying = true
+            soundPausedByTimer = false
+            syncAudio()
+        }
         NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
         scheduleZenFadeIfEligible()
 
@@ -739,10 +752,16 @@ final class SolsticeViewModel {
     }
 
     func pauseTimer() {
+        let wasRunning = isTimerRunning
         isTimerRunning = false
         timerTask?.cancel()
         timerTask = nil
         zenIdleTask?.cancel()
+        if wasRunning && pauseSoundWithTimer && isSoundPlaying {
+            isSoundPlaying = false
+            soundPausedByTimer = true
+            syncAudio()
+        }
         if isZenChromeHidden {
             withAnimation(.easeOut(duration: 0.35)) {
                 isZenChromeHidden = false

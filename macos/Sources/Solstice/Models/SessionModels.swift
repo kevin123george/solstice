@@ -273,6 +273,7 @@ struct SolsticePreferences: Codable, Sendable {
     var desktopBlurEnabled: Bool = true
     var atmosphereIntensity: Double = 1.0
     var autoBreakEnabled: Bool = true
+    var pauseSoundWithTimer: Bool = true
     var zenAutoFadeEnabled: Bool = true
     var autoCompactEnabled: Bool = true
     var autoCompactOnlyWhileRunning: Bool = false
@@ -303,6 +304,7 @@ struct SolsticePreferences: Codable, Sendable {
         desktopBlurEnabled = try c.decodeIfPresent(Bool.self, forKey: .desktopBlurEnabled) ?? true
         atmosphereIntensity = try c.decodeIfPresent(Double.self, forKey: .atmosphereIntensity) ?? 1.0
         autoBreakEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoBreakEnabled) ?? true
+        pauseSoundWithTimer = try c.decodeIfPresent(Bool.self, forKey: .pauseSoundWithTimer) ?? true
         zenAutoFadeEnabled = try c.decodeIfPresent(Bool.self, forKey: .zenAutoFadeEnabled) ?? true
         autoCompactEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoCompactEnabled) ?? true
         autoCompactOnlyWhileRunning = try c.decodeIfPresent(Bool.self, forKey: .autoCompactOnlyWhileRunning) ?? false

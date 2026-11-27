@@ -121,6 +121,12 @@ struct SettingsView: View {
                         isOn: $vm.autoBreakEnabled
                     )
 
+                    settingToggleRow(
+                        title: "Pause Sound When Timer Pauses",
+                        subtitle: nil,
+                        isOn: $vm.pauseSoundWithTimer
+                    )
+
                     Spacer(minLength: 0)
 
                     // Local Data & Sound Check Footer
@@ -158,7 +164,7 @@ struct SettingsView: View {
                     }
                 }
                 .padding(18)
-                .frame(maxWidth: .infinity, minHeight: 336, maxHeight: 336, alignment: .topLeading)
+                .frame(maxWidth: .infinity, minHeight: 350, maxHeight: 350, alignment: .topLeading)
                 .liquidGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: vm.atmosphere.accent)
 
                 // RIGHT COLUMN: Compact Float & Anchoring
@@ -273,7 +279,7 @@ struct SettingsView: View {
                     }
                 }
                 .padding(18)
-                .frame(maxWidth: .infinity, minHeight: 336, maxHeight: 336, alignment: .topLeading)
+                .frame(maxWidth: .infinity, minHeight: 350, maxHeight: 350, alignment: .topLeading)
                 .liquidGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: vm.atmosphere.secondaryAccent)
             }
 

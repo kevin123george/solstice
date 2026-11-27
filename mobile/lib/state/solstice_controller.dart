@@ -31,6 +31,8 @@ class SolsticeController extends ChangeNotifier {
   int _remainingSeconds = 25 * 60;
   int _elapsedOpenSeconds = 0;
   bool _isTimerRunning = false;
+  bool _pauseSoundWithTimer = true;
+  bool _soundPausedByTimer = false;
   String _intention = '';
   bool _showCompletionBanner = false;
   bool _suggestedBreakReady = false;
@@ -79,6 +81,7 @@ class SolsticeController extends ChangeNotifier {
   int get remainingSeconds => _remainingSeconds;
   int get elapsedOpenSeconds => _elapsedOpenSeconds;
   bool get isTimerRunning => _isTimerRunning;
+  bool get pauseSoundWithTimer => _pauseSoundWithTimer;
   String get intention => _intention;
   bool get showCompletionBanner => _showCompletionBanner;
   bool get suggestedBreakReady => _suggestedBreakReady;
@@ -335,8 +338,18 @@ class SolsticeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setPauseSoundWithTimer(bool value) {
+    _pauseSoundWithTimer = value;
+    _savePreferences();
+    notifyListeners();
+  }
+
   void setMasterVolume(double value) {
     _masterVolume = value.clamp(0.0, 1.0);
+    if (!_isSoundPlaying && _masterVolume > 0.01) {
+      _isSoundPlaying = true;
+      _soundPausedByTimer = false;
+    }
     _syncAudio();
     _savePreferences();
     notifyListeners();
@@ -344,6 +357,7 @@ class SolsticeController extends ChangeNotifier {
 
   void toggleSound() {
     _isSoundPlaying = !_isSoundPlaying;
+    _soundPausedByTimer = false;
     HapticFeedback.lightImpact();
     _syncAudio();
     _savePreferences();
@@ -448,6 +462,11 @@ class SolsticeController extends ChangeNotifier {
     _showCompletionBanner = false;
     _suggestedBreakReady = false;
     _isTimerRunning = true;
+    if (_pauseSoundWithTimer && _soundPausedByTimer) {
+      _isSoundPlaying = true;
+      _soundPausedByTimer = false;
+      _syncAudio();
+    }
     HapticFeedback.mediumImpact();
 
     _countdownTimer?.cancel();
@@ -456,10 +475,16 @@ class SolsticeController extends ChangeNotifier {
   }
 
   void pauseTimer() {
+    final wasRunning = _isTimerRunning;
     _isTimerRunning = false;
     _zenModeActive = false;
     _countdownTimer?.cancel();
     _countdownTimer = null;
+    if (wasRunning && _pauseSoundWithTimer && _isSoundPlaying) {
+      _isSoundPlaying = false;
+      _soundPausedByTimer = true;
+      _syncAudio();
+    }
     notifyListeners();
   }
 
@@ -667,6 +692,7 @@ class SolsticeController extends ChangeNotifier {
         _mix = SoundMix.fromJson(map['mix'] as Map<String, dynamic>?);
         _masterVolume = ((map['masterVolume'] as num?) ?? 0.72).toDouble().clamp(0.0, 1.0);
         _isSoundPlaying = (map['isSoundPlaying'] as bool?) ?? true;
+        _pauseSoundWithTimer = (map['pauseSoundWithTimer'] as bool?) ?? true;
         _showAmbientClock = (map['showAmbientClock'] as bool?) ?? true;
         _weatherEnabled = (map['weatherEnabled'] as bool?) ?? false;
         _weatherCityOverride = (map['weatherCityOverride'] as String?) ?? '';
@@ -702,6 +728,7 @@ class SolsticeController extends ChangeNotifier {
         'mix': _mix.toJson(),
         'masterVolume': _masterVolume,
         'isSoundPlaying': _isSoundPlaying,
+        'pauseSoundWithTimer': _pauseSoundWithTimer,
         'showAmbientClock': _showAmbientClock,
         'weatherEnabled': _weatherEnabled,
         'weatherCityOverride': _weatherCityOverride,

@@ -1133,6 +1133,18 @@ class _MobileSettingsSheetState extends State<_MobileSettingsSheet> {
                               ),
                             ),
                             const SizedBox(height: 4),
+                            Divider(
+                              color: Colors.white.withValues(alpha: 0.07),
+                              height: 16,
+                            ),
+                            _SettingsSwitchRow(
+                              icon: CupertinoIcons.pause_circle,
+                              label: 'Pause Sound With Timer',
+                              value: controller.pauseSoundWithTimer,
+                              accent: atm.accent,
+                              onChanged: controller.setPauseSoundWithTimer,
+                            ),
+                            const SizedBox(height: 10),
                             Row(
                               children: [
                                 Expanded(

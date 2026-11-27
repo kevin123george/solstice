@@ -1,43 +1,144 @@
 # Solstice
 
-**An Atmospheric Focus & Procedural Soundscape Studio for macOS, iOS, and Android** — designed with a unified **Liquid Glass & Swiss Horology** aesthetic and **100% native real-time procedural stereo audio DSP engines** (zero external audio dependencies).
+**An Atmospheric Focus & Real-Time Procedural Soundscape Studio for macOS, iOS, and Android.**
 
-## Highlights
+[![Platforms](https://img.shields.io/badge/Platforms-macOS%20%7C%20iOS%20%7C%20Android-8FCCF5?style=flat-square)](#downloads)
+[![Audio](https://img.shields.io/badge/Audio-100%25%20Native%20Procedural%20DSP-F5BD70?style=flat-square)](#procedural-stereo-audio-engine)
+[![Zero Audio Deps](https://img.shields.io/badge/Audio%20Assets-Zero%20MP3s%20%7C%20100%25%20Offline-73E0D1?style=flat-square)](#privacy--offline-first)
+[![License: MIT](https://img.shields.io/badge/License-MIT-AD99FF?style=flat-square)](LICENSE)
 
-- **5 Living 60/120fps Atmospheres**: *Kyoto Rain*, *Alpine Dawn*, *Midnight Cabin*, *Nordic Coast*, and *Orbital Drift* — complete with volumetric light shafts, lantern bokeh, tapered rain filaments, moonlit fjord waves, rising hearth embers, and dual northern-lights aurora ribbons.
-- **Native Real-Time Procedural Stereo Soundscapes**:
-  - **macOS & iOS**: Real-time Swift `AVAudioEngine` + `AVAudioSourceNode` (zero audio-thread allocations, background playback on iOS).
-  - **Android**: Dedicated high-priority Kotlin `AudioTrack` (`ENCODING_PCM_FLOAT`, 44.1kHz stereo).
-  - **7 Live Channels**: *Rain*, *Wind*, *Ocean*, *Hearth*, *Evolving 4-Chord Harmonic Pad*, *Sparse Felt Piano Notes*, and *40Hz Focus Pulse*, routed through an algorithmic **Stereo Hall Reverb** with breath-synced filter modulation and a resonant **Tibetan Singing Bowl** completion chime.
-- **Swiss Horology Celestial Astrolabe Dial**: Drag directly around the 60-tick luminous ring (5–90 min) with haptic feedback, orbiting starlight pearls, sapphire glass specular lens, borderless mode strip (*Focus*, *Deep Work*, *Rest*, *Open Flow*), and an editorial intention anchor.
-- **Fine-Grained Glass & Opacity Controls (macOS)**: Dial **Crystal · Frosted · Smoked · Deep** presets, continuous **Backdrop Opacity** (`8%`–`100%`), **Atmosphere Glow**, and **Frosted Desktop Blur** (`NSVisualEffectView`) — plus **Zen Auto-Fade**, **Compact Floating Mode** (`⌘⇧F`), **Park a Thought** (`⌘K`), and a rich **Menu Bar Popover**.
-- **Guided Breathwork Sanctuary**: 12-petal sacred-geometry iridescent glass mandala (*Calm 4·7·8*, *Box 4·4·4·4*, *Resonant 5·5*) synchronized with the harmonic audio filter swell.
-- **Focus Rhythm & 12-Week Consistency Heatmap**: Local offline persistence for sessions, daily streaks, 7-day capsule charts, 12-week consistency heatmaps, saved custom sound blends, and parked thoughts.
+Solstice pairs a **Liquid Glass & Swiss Horology** interface with real-time procedural stereo sound synthesis rendered natively on every platform — no audio file packs, no accounts, no cloud dependencies.
 
-## Repository Structure
+---
+
+## Downloads (`v2.0.0`)
+
+Pre-built binaries are published on the [v2.0.0 Release page](https://github.com/kevin123george/solstice/releases/tag/v2.0.0):
+
+| Platform | Asset | Notes |
+| --- | --- | --- |
+| **macOS** (Apple Silicon, macOS 14+) | `Solstice-macOS-v2.0.0.zip` | Unzip and open `Solstice.app` (ad-hoc signed; right-click → Open on first launch if prompted) |
+| **Android** (Universal APK) | `Solstice-Android-v2.0.0.apk` | Production release APK ready to sideload |
+| **iOS** (iOS 15+ arm64) | `Solstice-iOS-v2.0.0-unsigned.ipa` | Unsigned release `.ipa` for AltStore / SideStore / Xcode signing |
+
+---
+
+## Features
+
+### 5 Living 60/120fps Atmospheres
+Each atmosphere blends a painterly procedural backdrop (with volumetric crepuscular light rays and fine luminance grain) with its own 4-chord evolving ambient progression and pentatonic felt-piano scale:
+
+- **Kyoto Rain** — Slate glass, warm distant lantern bokeh, tapered rain filaments, and concentric water ripples (*Dm9 → Bbmaj7 → Gm9 → Asus4*)
+- **Alpine Dawn** — Rose-gold alpenglow horizon and sunlit floating dust motes (*Fmaj9 → Dm11 → Bbmaj9 → C6/9*)
+- **Midnight Cabin** — Smoked cedar warmth, flickering hearth glow, and buoyant embers (*Cmaj9 → Am9 → Fmaj7 → G6*)
+- **Nordic Coast** — Layered fjord sine-wave swells with moonlit crest hairlines (*Em11 → Cmaj9 → Gmaj9 → Dsus2*)
+- **Orbital Drift** — Twinkling starfield and dual northern-lights aurora ribbons (*Aadd9 → F#m11 → Dmaj9 → E6sus4*)
+
+### Procedural Stereo Audio Engine
+Synthesized live in real time on the native audio render thread with **zero third-party audio libraries**:
+- **7 Independent Channels**: *Rain* (pink noise + glass droplets), *Wind* (sweeping stereo resonant bandpass gusts), *Ocean* (dual-LFO tidal surf), *Hearth* (low warm rumble + stochastic cedar crackles), *Evolving 4-Chord Harmonic Pad* (stereo-detuned 4-voice chord drifting every 18s), *Felt Notes* (sparse soft-hammer pentatonic piano notes), and *Focus Pulse* (subtle 40Hz clarity modulation).
+- **Algorithmic Stereo Hall Reverb**: Pre-allocated 6-comb + 3-allpass stereo Freeverb bus feeding droplets, harmonic pad, felt notes, and the singing bowl.
+- **Tibetan Singing Bowl Chime**: Synthesized multi-partial resonant bell chord for session completions and previews.
+- **Breath-Synced Audio**: In **Breathe** mode, the harmonic pad filter opens and softens smoothly in lockstep with your inhale/exhale cycle.
+- **Saved Custom Mix Presets**: Sculpt any combination of channels with crystal-tube vertical faders and save named presets for one-tap recall.
+
+### Focus Studio & Native Polish
+- **Swiss Horology Celestial Astrolabe Dial**: Drag directly around the 60-tick luminous ring to sculpt durations (5–90 min) with tactile haptics, orbiting starlight pearls, sapphire crystal reflection, and an editorial intention anchor.
+- **Park a Thought (`⌘K` on macOS / inbox orb on mobile)**: Dump intrusive thoughts in 1 second without breaking flow, then check them off on your break.
+- **Guided Breathwork Sanctuary**: 12-petal counter-rotating sacred-geometry glass mandala supporting *Calm 4·7·8*, *Box 4·4·4·4*, and *Resonant 5·5*.
+- **Focus Rhythm & Insights**: Daily totals, streaks, 7-day capsule bar chart, 12-week consistency heatmap, completed intentions, and parked thoughts review.
+- **macOS Exclusives**:
+  - **Fine-Grained Glass & Opacity Controls**: One-click **Crystal / Frosted / Smoked / Deep** presets, continuous **Backdrop Opacity** (`8%`–`100%`), **Atmosphere Glow** slider, and native behind-window **Frosted Desktop Blur** (`NSVisualEffectView`).
+  - **Zen Auto-Fade (`⌘⇧Z`)**: Fades away all chrome after ~4s of cursor stillness while in focus.
+  - **Compact Floating Mode (`⌘⇧F`)**: Always-on-top mini-player pill.
+  - **Rich Menu Bar Popover**: Live countdown ring, 5-pearl atmosphere switcher, volume & opacity sliders, and inline thought capture.
+
+---
+
+## Architecture
 
 ```text
 solstice/
-├── macos/     # Native Swift 6 + SwiftUI + AppKit + AVAudioEngine macOS app
-└── mobile/    # Flutter UI + native Swift (iOS) & Kotlin (Android) real-time DSP engines
+├── AGENTS.md                       # AI agent & contributor engineering guide
+├── README.md
+├── LICENSE
+├── macos/                          # Native macOS app (Swift 6, SwiftUI, AppKit, AVAudioEngine)
+│   ├── Package.swift
+│   ├── Scripts/
+│   │   ├── build_app.sh            # Builds Release binary, generates AppIcon.icns, codesigns .app
+│   │   └── generate_icon.swift     # Pure CoreGraphics Retina .icns generator
+│   └── Sources/Solstice/
+│       ├── SolsticeApp.swift       # WindowGroup, MenuBarExtra popover, keyboard shortcuts
+│       ├── Audio/SoundscapeEngine.swift
+│       ├── Models/{Atmosphere,SessionModels}.swift
+│       ├── State/SolsticeViewModel.swift
+│       └── Views/                  # LiquidGlassStyle, AtmosphericCanvas, Focus, Mixer, Breathe, Rhythm, Float, Popover
+└── mobile/                         # iOS & Android app (Flutter UI + Native Swift & Kotlin DSP)
+    ├── pubspec.yaml
+    ├── lib/                        # Shared Flutter 60/120fps Liquid Glass UI & MethodChannel bridge
+    ├── ios/Runner/AppDelegate.swift    # Native iOS AVAudioEngine DSP (background playback enabled)
+    ├── android/app/src/main/kotlin/com/solstice/studio/solstice_mobile/
+    │   ├── MainActivity.kt         # Flutter MethodChannel registration
+    │   └── SolsticeAudioEngine.kt  # Native Android AudioTrack stereo float PCM DSP
+    └── scripts/generate_mobile_icons.swift
 ```
 
-## Quick Start
+---
 
-### macOS
+## Building from Source
+
+### macOS (Xcode 16+ / Swift 6, macOS 14+)
 ```bash
 cd macos
 ./Scripts/build_app.sh
 open build/Solstice.app
 ```
 
-### iOS & Android
+### iOS (Flutter 3.x + Xcode)
 ```bash
 cd mobile
-flutter run -d ios      # or open ios/Runner.xcworkspace in Xcode
-flutter run -d android  # or flutter build apk --release
+flutter pub get
+flutter analyze && flutter test
+flutter build ios --no-codesign
+# Open in Xcode to sign and deploy to an iPhone/iPad:
+open ios/Runner.xcworkspace
 ```
+
+### Android (Flutter 3.x + JDK 17–21 + Android SDK)
+```bash
+cd mobile
+flutter pub get
+flutter build apk --release
+# Or run directly on a connected device/emulator:
+flutter run -d android
+```
+
+---
+
+## macOS Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `⌘P` | Begin / Pause focus timer |
+| `⌘R` | Reset timer |
+| `⌘K` | Park a Thought quick capture |
+| `⌘M` | Mute / Unmute soundscape |
+| `⌘⇧B` | Ring Tibetan singing bowl |
+| `⌘G` | Toggle Translucent Desktop Glass |
+| `⌘[` / `⌘]` | Decrease / Increase backdrop opacity (`10%` steps) |
+| `⌘⇧Z` | Toggle Zen Auto-Fade |
+| `⌘⇧F` | Toggle Compact Floating Mode |
+| `⌘1` – `⌘4` | Switch tabs (Focus / Soundscape / Breathe / Rhythm) |
+| `⌘⌥1` – `⌘⌥5` | Switch atmosphere |
+
+---
+
+## Privacy & Offline-First
+
+Solstice collects **zero analytics or telemetry** and makes **zero network requests**. All sessions, custom mixes, preferences, and parked thoughts are stored strictly locally:
+- **macOS / iOS**: `Application Support/Solstice/{sessions,preferences}.json`
+- **Android**: `context.filesDir/Solstice/{sessions,preferences}.json`
 
 ## License
 
-MIT
+Released under the [MIT License](LICENSE).

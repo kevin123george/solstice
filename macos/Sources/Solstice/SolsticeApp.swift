@@ -3,6 +3,10 @@ import SwiftUI
 
 final class SolsticeAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if CommandLine.arguments.contains("--export-screenshots") {
+            NSApp.setActivationPolicy(.accessory)
+            return
+        }
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -27,6 +31,9 @@ struct SolsticeApp: App {
         WindowGroup("Solstice", id: "main") {
             MainView(vm: vm)
                 .frame(minWidth: vm.isCompactFloatMode ? 356 : 820, minHeight: vm.isCompactFloatMode ? 126 : 620)
+                .onAppear {
+                    _ = ScreenshotExporter.runIfRequested(vm: vm)
+                }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 940, height: 680)

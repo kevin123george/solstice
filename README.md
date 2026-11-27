@@ -1,13 +1,69 @@
-# Solstice
+<p align="center">
+  <img src="docs/icon.png" alt="Solstice App Icon" width="112" />
+</p>
 
-**An Atmospheric Focus & Real-Time Procedural Soundscape Studio for macOS, iOS, and Android.**
+<h1 align="center">Solstice</h1>
 
-[![Platforms](https://img.shields.io/badge/Platforms-macOS%20%7C%20iOS%20%7C%20Android-8FCCF5?style=flat-square)](#downloads)
-[![Audio](https://img.shields.io/badge/Audio-100%25%20Native%20Procedural%20DSP-F5BD70?style=flat-square)](#procedural-stereo-audio-engine)
-[![Zero Audio Deps](https://img.shields.io/badge/Audio%20Assets-Zero%20MP3s%20%7C%20100%25%20Offline-73E0D1?style=flat-square)](#privacy--offline-first)
-[![License: MIT](https://img.shields.io/badge/License-MIT-AD99FF?style=flat-square)](LICENSE)
+<p align="center">
+  <strong>An Atmospheric Focus &amp; Real-Time Procedural Soundscape Studio for macOS, iOS, and Android.</strong>
+</p>
 
-Solstice pairs a **Liquid Glass & Swiss Horology** interface with real-time procedural stereo sound synthesis rendered natively on every platform — no audio file packs, no accounts, no cloud dependencies.
+<p align="center">
+  <a href="https://github.com/kevin123george/solstice/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Release-v2.0.0-8FCCF5?style=flat-square" alt="Release v2.0.0" /></a>
+  <img src="https://img.shields.io/badge/Platforms-macOS%20%7C%20iOS%20%7C%20Android-F5BD70?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Audio-100%25%20Native%20Procedural%20DSP-73E0D1?style=flat-square" alt="Native Procedural DSP" />
+  <img src="https://img.shields.io/badge/License-MIT-AD99FF?style=flat-square" alt="MIT License" />
+</p>
+
+Solstice pairs a **Liquid Glass & Swiss Horology** interface with real-time procedural stereo sound synthesis rendered natively on every platform — zero MP3 packs, zero accounts, and 100% offline.
+
+---
+
+## Screenshots
+
+### macOS Studio (Native Swift 6 · SwiftUI · AppKit · AVAudioEngine)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/macos-focus.png" alt="Solstice macOS Focus — Orbital Drift" />
+      <br /><sub><strong>Focus Studio</strong> — Celestial Astrolabe Dial (<em>Orbital Drift</em>)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/macos-soundscape.png" alt="Solstice macOS Soundscape — Kyoto Rain" />
+      <br /><sub><strong>Procedural Soundscape</strong> — 7 Crystal-Tube Faders (<em>Kyoto Rain</em>)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/macos-breathe.png" alt="Solstice macOS Breathe — Alpine Dawn" />
+      <br /><sub><strong>Breathwork Sanctuary</strong> — 12-Petal Glass Mandala (<em>Alpine Dawn</em>)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/macos-rhythm.png" alt="Solstice macOS Rhythm — Midnight Cabin" />
+      <br /><sub><strong>Focus Rhythm</strong> — 7-Day Chart &amp; 12-Week Heatmap (<em>Midnight Cabin</em>)</sub>
+    </td>
+  </tr>
+</table>
+
+### iOS & Android (Flutter 60/120fps · Native Swift & Kotlin Stereo DSP)
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile-focus.png" alt="Solstice Mobile Focus" width="260" />
+      <br /><sub><strong>Focus</strong> — Tactile Radial Dial</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile-soundscape.png" alt="Solstice Mobile Soundscape" width="260" />
+      <br /><sub><strong>Soundscape</strong> — Native Stereo DSP</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile-breathe.png" alt="Solstice Mobile Breathe" width="260" />
+      <br /><sub><strong>Breathe</strong> — Breath-Synced Audio</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -62,6 +118,9 @@ solstice/
 ├── AGENTS.md                       # AI agent & contributor engineering guide
 ├── README.md
 ├── LICENSE
+├── docs/
+│   ├── icon.png
+│   └── screenshots/                # Live Retina macOS & mobile screenshots
 ├── macos/                          # Native macOS app (Swift 6, SwiftUI, AppKit, AVAudioEngine)
 │   ├── Package.swift
 │   ├── Scripts/

@@ -61,7 +61,7 @@ struct SolsticeApp: App {
                 }
                 .keyboardShortcut("r", modifiers: .command)
 
-                Button("Park a Thought") {
+                Button("Park a Note") {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                         vm.isParkThoughtOverlayVisible.toggle()
                     }

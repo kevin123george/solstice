@@ -391,7 +391,7 @@ struct FocusTimerView: View {
                         )
                     }
                     .buttonStyle(.plain)
-                    .help("Park a Thought (⌘K)")
+                    .help("Park a Note (⌘K)")
                 }
             }
 

@@ -540,7 +540,7 @@ class SolsticeController extends ChangeNotifier {
 
   // MARK: - Parked Thoughts
 
-  void addParkedThought(String text) {
+  void addParkedThought(String text, {ThoughtTag tag = ThoughtTag.note}) {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
     _parkedThoughts.insert(
@@ -548,11 +548,19 @@ class SolsticeController extends ChangeNotifier {
       ParkedThought(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         text: trimmed,
+        tag: tag,
         createdAt: DateTime.now(),
       ),
     );
     HapticFeedback.lightImpact();
     _savePreferences();
+    notifyListeners();
+  }
+
+  void promoteThoughtToIntention(ParkedThought thought) {
+    _intention = thought.text;
+    _selectedTab = StudioTab.focus;
+    HapticFeedback.mediumImpact();
     notifyListeners();
   }
 

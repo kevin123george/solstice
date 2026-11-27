@@ -191,17 +191,61 @@ struct FocusSessionRecord: Identifiable, Codable, Sendable {
     }
 }
 
+enum ThoughtTag: String, CaseIterable, Identifiable, Codable, Sendable {
+    case note
+    case idea
+    case task
+    case later
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .note: "Note"
+        case .idea: "Idea"
+        case .task: "Task"
+        case .later: "Later"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .note: "note.text"
+        case .idea: "lightbulb"
+        case .task: "checkmark.circle"
+        case .later: "clock"
+        }
+    }
+}
+
 struct ParkedThought: Identifiable, Codable, Sendable {
     let id: UUID
     var text: String
     var isResolved: Bool
+    var tag: ThoughtTag
     let createdAt: Date
 
-    init(id: UUID = UUID(), text: String, isResolved: Bool = false, createdAt: Date = Date()) {
+    init(
+        id: UUID = UUID(),
+        text: String,
+        isResolved: Bool = false,
+        tag: ThoughtTag = .note,
+        createdAt: Date = Date()
+    ) {
         self.id = id
         self.text = text
         self.isResolved = isResolved
+        self.tag = tag
         self.createdAt = createdAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        text = try c.decode(String.self, forKey: .text)
+        isResolved = try c.decodeIfPresent(Bool.self, forKey: .isResolved) ?? false
+        tag = try c.decodeIfPresent(ThoughtTag.self, forKey: .tag) ?? .note
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
     }
 }
 

@@ -296,17 +296,42 @@ struct JournalView: View {
                             }
                             .buttonStyle(.plain)
 
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(thought.text)
                                     .font(.system(size: 13))
                                     .strikethrough(thought.isResolved)
                                     .foregroundStyle(thought.isResolved ? Color.white.opacity(0.36) : Color.white.opacity(0.92))
-                                Text(Self.timeFormatter.string(from: thought.createdAt))
-                                    .font(.system(size: 10.5))
-                                    .foregroundStyle(Color.white.opacity(0.40))
+                                HStack(spacing: 6) {
+                                    HStack(spacing: 3) {
+                                        Image(systemName: thought.tag.icon)
+                                            .font(.system(size: 9))
+                                        Text(thought.tag.title)
+                                            .font(.system(size: 9.5, weight: .medium))
+                                    }
+                                    .foregroundStyle(thought.isResolved ? Color.white.opacity(0.28) : vm.atmosphere.accent.opacity(0.82))
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 1.5)
+                                    .background(Capsule().fill(vm.atmosphere.accent.opacity(thought.isResolved ? 0.05 : 0.12)))
+
+                                    Text(Self.timeFormatter.string(from: thought.createdAt))
+                                        .font(.system(size: 10.5))
+                                        .foregroundStyle(Color.white.opacity(0.40))
+                                }
                             }
 
                             Spacer()
+
+                            if !thought.isResolved {
+                                Button {
+                                    vm.promoteThoughtToIntention(thought)
+                                } label: {
+                                    Image(systemName: "sparkle")
+                                        .font(.system(size: 10.5))
+                                        .foregroundStyle(vm.atmosphere.secondaryAccent.opacity(0.85))
+                                }
+                                .buttonStyle(.plain)
+                                .help("Set as current Focus intention")
+                            }
 
                             Button {
                                 vm.deleteParkedThought(thought.id)

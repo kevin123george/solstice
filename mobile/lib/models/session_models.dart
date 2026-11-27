@@ -135,23 +135,47 @@ class FocusSessionRecord {
   }
 }
 
+enum ThoughtTag {
+  note,
+  idea,
+  task,
+  later;
+
+  String get title => switch (this) {
+        ThoughtTag.note => 'Note',
+        ThoughtTag.idea => 'Idea',
+        ThoughtTag.task => 'Task',
+        ThoughtTag.later => 'Later',
+      };
+
+  static ThoughtTag fromName(String? raw) {
+    return ThoughtTag.values.firstWhere(
+      (e) => e.name == raw,
+      orElse: () => ThoughtTag.note,
+    );
+  }
+}
+
 class ParkedThought {
   final String id;
   final String text;
   final bool isResolved;
+  final ThoughtTag tag;
   final DateTime createdAt;
 
   const ParkedThought({
     required this.id,
     required this.text,
     this.isResolved = false,
+    this.tag = ThoughtTag.note,
     required this.createdAt,
   });
 
-  ParkedThought copyWith({bool? isResolved}) => ParkedThought(
+  ParkedThought copyWith({bool? isResolved, ThoughtTag? tag}) => ParkedThought(
         id: id,
         text: text,
         isResolved: isResolved ?? this.isResolved,
+        tag: tag ?? this.tag,
         createdAt: createdAt,
       );
 
@@ -159,6 +183,7 @@ class ParkedThought {
         'id': id,
         'text': text,
         'isResolved': isResolved,
+        'tag': tag.name,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -166,6 +191,7 @@ class ParkedThought {
         id: (json['id'] as String?) ?? DateTime.now().microsecondsSinceEpoch.toString(),
         text: (json['text'] as String?) ?? '',
         isResolved: (json['isResolved'] as bool?) ?? false,
+        tag: ThoughtTag.fromName(json['tag'] as String?),
         createdAt: DateTime.tryParse((json['createdAt'] as String?) ?? '') ?? DateTime.now(),
       );
 }

@@ -632,20 +632,37 @@ final class SolsticeViewModel {
         }
     }
 
-    // MARK: - Parked Thoughts ("Park a Thought")
+    // MARK: - Parked Thoughts ("Park a Note")
 
-    func addParkedThought(_ text: String) {
+    func addParkedThought(_ text: String, tag: ThoughtTag = .note) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        parkedThoughts.insert(ParkedThought(text: trimmed), at: 0)
+        parkedThoughts.insert(ParkedThought(text: trimmed, tag: tag), at: 0)
         persistPreferences()
         NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+    }
+
+    func promoteThoughtToIntention(_ thought: ParkedThought) {
+        intention = thought.text
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
+            isShowingSettings = false
+            selectedTab = .focus
+            isParkThoughtOverlayVisible = false
+        }
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
+    func copyThoughtToClipboard(_ thought: ParkedThought) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(thought.text, forType: .string)
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
     }
 
     func toggleThoughtResolved(_ id: UUID) {
         guard let idx = parkedThoughts.firstIndex(where: { $0.id == id }) else { return }
         parkedThoughts[idx].isResolved.toggle()
         persistPreferences()
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
     }
 
     func deleteParkedThought(_ id: UUID) {

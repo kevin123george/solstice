@@ -120,6 +120,30 @@ enum ScreenshotExporter {
         }
         vm.isShowingSettings = false
 
+        // Export Park a Note overlay screenshot (with rich sample notes in-memory only)
+        let savedThoughts = vm.parkedThoughts
+        withTransaction(Transaction(animation: nil)) {
+            vm.selectedTab = .focus
+            vm.atmosphereID = .kyotoRain
+            vm.parkedThoughts = [
+                ParkedThought(text: "Review mobile audio buffer latency on older Android devices", tag: .task, createdAt: Date().addingTimeInterval(-180)),
+                ParkedThought(text: "Explore soft vinyl dust crackle layer for Midnight Cabin", tag: .idea, createdAt: Date().addingTimeInterval(-1400)),
+                ParkedThought(text: "Send design system preview link after deep work block", isResolved: true, tag: .later, createdAt: Date().addingTimeInterval(-3900))
+            ]
+            vm.isParkThoughtOverlayVisible = true
+        }
+        hosting.needsLayout = true
+        hosting.layoutSubtreeIfNeeded()
+        try? await Task.sleep(for: .milliseconds(700))
+        if let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) {
+            hosting.cacheDisplay(in: hosting.bounds, to: rep)
+            if let png = rep.representation(using: .png, properties: [:]) {
+                try? png.write(to: dir.appendingPathComponent("macos-park-note.png"), options: .atomic)
+            }
+        }
+        vm.isParkThoughtOverlayVisible = false
+        vm.parkedThoughts = savedThoughts
+
         // Also export Compact Float screenshot (356x106) with subtle time, weather, and volume popover orb
         let compactSize = NSSize(width: 356, height: 106)
         let compactWindow = NSWindow(

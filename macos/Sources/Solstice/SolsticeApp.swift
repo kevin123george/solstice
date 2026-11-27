@@ -86,7 +86,7 @@ struct SolsticeApp: App {
                 Toggle("Zen Auto-Fade While Focused", isOn: $vm.zenAutoFadeEnabled)
                     .keyboardShortcut("z", modifiers: [.command, .shift])
 
-                Toggle("Auto-Compact to Bottom-Left When Idle", isOn: $vm.autoCompactEnabled)
+                Toggle("Auto-Compact to Bottom-Right When Idle", isOn: $vm.autoCompactEnabled)
 
                 Toggle("Suggest Break After Focus", isOn: $vm.autoBreakEnabled)
 

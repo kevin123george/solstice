@@ -770,16 +770,16 @@ final class SolsticeViewModel {
                 savedExpandedFrame = window.frame
             }
             let newSize = NSSize(width: 348, height: 112)
-            let padding: CGFloat = 20
-            let bottomLeftOrigin = NSPoint(
-                x: visibleFrame.minX + padding,
-                y: visibleFrame.minY + padding
+            let edgePadding: CGFloat = 28
+            let bottomRightOrigin = NSPoint(
+                x: visibleFrame.maxX - newSize.width - edgePadding,
+                y: visibleFrame.minY + edgePadding
             )
             window.level = .floating
             window.collectionBehavior.insert(.canJoinAllSpaces)
             window.minSize = newSize
             window.maxSize = NSSize(width: 440, height: 144)
-            window.setFrame(NSRect(origin: bottomLeftOrigin, size: newSize), display: true, animate: true)
+            window.setFrame(NSRect(origin: bottomRightOrigin, size: newSize), display: true, animate: true)
         } else {
             let restoredSize = savedExpandedFrame?.size ?? NSSize(width: 940, height: 680)
             let clampedSize = NSSize(

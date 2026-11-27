@@ -935,7 +935,7 @@ final class SolsticeViewModel {
         } else {
             let restoredSize = savedExpandedFrame?.size ?? NSSize(width: 940, height: 680)
             let clampedSize = NSSize(
-                width: max(820, restoredSize.width),
+                width: max(880, restoredSize.width),
                 height: max(620, restoredSize.height)
             )
             let targetOrigin: NSPoint
@@ -952,7 +952,7 @@ final class SolsticeViewModel {
             }
             window.level = .normal
             window.collectionBehavior.remove(.canJoinAllSpaces)
-            window.minSize = NSSize(width: 820, height: 620)
+            window.minSize = NSSize(width: 880, height: 620)
             window.maxSize = NSSize(width: 1800, height: 1400)
             window.setFrame(NSRect(origin: targetOrigin, size: clampedSize), display: true, animate: true)
         }

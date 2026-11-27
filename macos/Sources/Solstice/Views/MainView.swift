@@ -111,12 +111,14 @@ struct MainView: View {
                 Text("Solstice")
                     .font(.system(size: 16.5, weight: .regular, design: .serif))
                     .foregroundStyle(Color.white.opacity(0.94))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
 
                 if vm.showAmbientClock || (vm.weatherEnabled && vm.weatherSnapshot != nil) {
                     ambientClockWeatherStrip
                 }
             }
-            .padding(.leading, 68)
+            .padding(.leading, 56)
 
             Spacer()
 
@@ -163,8 +165,8 @@ struct MainView: View {
             Spacer()
 
             // Right Minimal Glass Orbs: Acoustic Volume Pill + Desktop Glass + Compact Float + Settings
-            HStack(spacing: 8) {
-                HStack(spacing: 7) {
+            HStack(spacing: 7) {
+                HStack(spacing: 6) {
                     Button {
                         vm.toggleSound()
                     } label: {
@@ -184,23 +186,27 @@ struct MainView: View {
                         accent: vm.atmosphere.accent,
                         onChange: { vm.setMasterVolume($0) }
                     )
-                    .frame(width: isHoveringVolumePill ? 70 : 50)
-                    .animation(.easeOut(duration: 0.18), value: isHoveringVolumePill)
-
-                    if isHoveringVolumePill {
-                        Text("\(Int(((vm.isSoundPlaying ? vm.masterVolume : 0) * 100).rounded()))%")
-                            .font(.system(size: 10, weight: .medium))
-                            .monospacedDigit()
-                            .foregroundStyle(Color.white.opacity(0.62))
-                            .frame(width: 28, alignment: .trailing)
-                            .transition(.opacity)
-                    }
+                    .frame(width: 52)
                 }
                 .padding(.horizontal, 10)
                 .frame(height: 30)
                 .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.15)
+                .overlay(alignment: .bottom) {
+                    if isHoveringVolumePill {
+                        Text("\(Int(((vm.isSoundPlaying ? vm.masterVolume : 0) * 100).rounded()))%")
+                            .font(.system(size: 9.5, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(Color.white.opacity(0.86))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.45)
+                            .offset(y: 19)
+                            .allowsHitTesting(false)
+                            .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                    }
+                }
                 .onHover { hovering in
-                    withAnimation(.easeOut(duration: 0.18)) {
+                    withAnimation(.easeOut(duration: 0.16)) {
                         isHoveringVolumePill = hovering
                     }
                 }
@@ -403,11 +409,11 @@ private struct WindowChromeConfigurator: NSViewRepresentable {
                 window.backgroundColor = .clear
                 window.isOpaque = false
                 window.styleMask.insert(.fullSizeContentView)
-                window.minSize = NSSize(width: 820, height: 620)
-                if window.frame.height < 640 || window.frame.width < 840 {
+                window.minSize = NSSize(width: 880, height: 620)
+                if window.frame.height < 640 || window.frame.width < 880 {
                     var frame = window.frame
-                    frame.size.width = max(frame.size.width, 920)
-                    frame.size.height = max(frame.size.height, 660)
+                    frame.size.width = max(frame.size.width, 940)
+                    frame.size.height = max(frame.size.height, 680)
                     window.setFrame(frame, display: true)
                 }
             }

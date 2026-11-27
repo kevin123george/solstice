@@ -55,6 +55,12 @@ final class SolsticeViewModel {
             }
         }
     }
+    var autoCompactOnlyWhileRunning: Bool = false {
+        didSet {
+            persistPreferences()
+            scheduleAutoCompactIfEligible()
+        }
+    }
     var autoCompactDelaySeconds: Double = 10.0 {
         didSet {
             persistPreferences()
@@ -70,6 +76,22 @@ final class SolsticeViewModel {
         }
     }
     var compactCornerPadding: Double = 36.0 {
+        didSet {
+            persistPreferences()
+            if isCompactFloatMode {
+                configureMainWindow(compact: true)
+            }
+        }
+    }
+    var compactAlwaysOnTop: Bool = true {
+        didSet {
+            persistPreferences()
+            if isCompactFloatMode {
+                configureMainWindow(compact: true)
+            }
+        }
+    }
+    var compactAllSpaces: Bool = true {
         didSet {
             persistPreferences()
             if isCompactFloatMode {
@@ -273,9 +295,12 @@ final class SolsticeViewModel {
         self.autoBreakEnabled = prefs.autoBreakEnabled
         self.zenAutoFadeEnabled = prefs.zenAutoFadeEnabled
         self.autoCompactEnabled = prefs.autoCompactEnabled
+        self.autoCompactOnlyWhileRunning = prefs.autoCompactOnlyWhileRunning
         self.autoCompactDelaySeconds = prefs.autoCompactDelaySeconds
         self.compactCorner = prefs.compactCorner
         self.compactCornerPadding = prefs.compactCornerPadding
+        self.compactAlwaysOnTop = prefs.compactAlwaysOnTop
+        self.compactAllSpaces = prefs.compactAllSpaces
         self.savedMixPresets = prefs.savedMixPresets
         self.parkedThoughts = prefs.parkedThoughts
         self.sessions = persistence.loadSessions()
@@ -301,9 +326,12 @@ final class SolsticeViewModel {
         prefs.autoBreakEnabled = autoBreakEnabled
         prefs.zenAutoFadeEnabled = zenAutoFadeEnabled
         prefs.autoCompactEnabled = autoCompactEnabled
+        prefs.autoCompactOnlyWhileRunning = autoCompactOnlyWhileRunning
         prefs.autoCompactDelaySeconds = autoCompactDelaySeconds
         prefs.compactCorner = compactCorner
         prefs.compactCornerPadding = compactCornerPadding
+        prefs.compactAlwaysOnTop = compactAlwaysOnTop
+        prefs.compactAllSpaces = compactAllSpaces
         prefs.savedMixPresets = savedMixPresets
         prefs.parkedThoughts = parkedThoughts
         persistence.savePreferences(prefs)
@@ -353,6 +381,7 @@ final class SolsticeViewModel {
     func scheduleAutoCompactIfEligible(delaySeconds: Double? = nil) {
         autoCompactTask?.cancel()
         guard autoCompactEnabled,
+              (!autoCompactOnlyWhileRunning || isTimerRunning),
               !isCompactFloatMode,
               !isShowingSettings,
               !isParkThoughtOverlayVisible,
@@ -365,6 +394,7 @@ final class SolsticeViewModel {
             try? await Task.sleep(for: .seconds(waitSecs))
             guard !Task.isCancelled, let self else { return }
             guard self.autoCompactEnabled,
+                  (!self.autoCompactOnlyWhileRunning || self.isTimerRunning),
                   !self.isCompactFloatMode,
                   !self.isShowingSettings,
                   !self.isParkThoughtOverlayVisible,
@@ -792,6 +822,11 @@ final class SolsticeViewModel {
         scheduleAutoCompactIfEligible()
     }
 
+    func previewCompactFloatFromSettings() {
+        isShowingSettings = false
+        enterCompactMode()
+    }
+
     func toggleCompactMode() {
         if isCompactFloatMode {
             exitCompactMode()
@@ -813,8 +848,12 @@ final class SolsticeViewModel {
             let pad = CGFloat(compactCornerPadding)
             let cornerOrigin = compactOrigin(for: newSize, in: visibleFrame, padding: pad)
             let targetFrame = NSRect(origin: cornerOrigin, size: newSize)
-            window.level = .floating
-            window.collectionBehavior.insert(.canJoinAllSpaces)
+            window.level = compactAlwaysOnTop ? .floating : .normal
+            if compactAllSpaces {
+                window.collectionBehavior.insert(.canJoinAllSpaces)
+            } else {
+                window.collectionBehavior.remove(.canJoinAllSpaces)
+            }
             window.minSize = newSize
             window.maxSize = NSSize(width: 440, height: 130)
             window.setFrame(targetFrame, display: true, animate: true)
@@ -855,13 +894,18 @@ final class SolsticeViewModel {
 
     private func compactOrigin(for size: NSSize, in visibleFrame: NSRect, padding: CGFloat) -> NSPoint {
         let bottomPad = padding + 8
+        let midX = visibleFrame.midX - size.width / 2
         switch compactCorner {
         case .topLeft:
             return NSPoint(x: visibleFrame.minX + padding, y: visibleFrame.maxY - size.height - padding)
+        case .topCenter:
+            return NSPoint(x: midX, y: visibleFrame.maxY - size.height - padding)
         case .topRight:
             return NSPoint(x: visibleFrame.maxX - size.width - padding, y: visibleFrame.maxY - size.height - padding)
         case .bottomLeft:
             return NSPoint(x: visibleFrame.minX + padding, y: visibleFrame.minY + bottomPad)
+        case .bottomCenter:
+            return NSPoint(x: midX, y: visibleFrame.minY + bottomPad)
         case .bottomRight:
             return NSPoint(x: visibleFrame.maxX - size.width - padding, y: visibleFrame.minY + bottomPad)
         }

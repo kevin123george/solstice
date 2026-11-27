@@ -44,6 +44,12 @@ Solstice pairs a **Liquid Glass & Swiss Horology** interface with real-time proc
       <br /><sub><strong>Focus Rhythm</strong> — 7-Day Chart &amp; 12-Week Heatmap (<em>Midnight Cabin</em>)</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/screenshots/macos-settings.png" alt="Solstice macOS Studio Preferences — Interactive Anchor Mini-Map" width="76%" />
+      <br /><sub><strong>Studio Preferences (⌘,)</strong> — Glass Translucency, Interactive 6-Point Screen Anchor Map &amp; Float Controls</sub>
+    </td>
+  </tr>
 </table>
 
 ### iOS & Android (Flutter 60/120fps · Native Swift & Kotlin Stereo DSP)
@@ -104,7 +110,7 @@ Synthesized live in real time on the native audio render thread with **zero thir
 - **Guided Breathwork Sanctuary**: 12-petal counter-rotating sacred-geometry glass mandala supporting *Calm 4·7·8*, *Box 4·4·4·4*, and *Resonant 5·5*.
 - **Focus Rhythm & Insights**: Daily totals, streaks, 7-day capsule bar chart, 12-week consistency heatmap, completed intentions, and parked thoughts review.
 - **macOS Exclusives**:
-  - **Studio Preferences (`⌘,`)**: Dedicated frosted preferences view (via the top-right gear orb) for glass & atmosphere tuning, Auto-Compact floating behavior (idle delay, 4-corner anchor, and screen-edge padding), break reminders, and local data folder access.
+  - **Studio Preferences (`⌘,`)**: Dedicated frosted preferences view (via the top-right gear orb) with an interactive **6-position desktop anchor mini-map** (Top/Bottom × Left/Center/Right), live **Edge Margin** (`12pt–80pt`), **Idle Delay**, **Only While Timer Is Running**, **Always on Top**, **All Spaces**, live **Preview Float**, glass translucency controls, and local data folder access.
   - **Fine-Grained Glass & Opacity Controls**: One-click **Crystal / Frosted / Smoked / Deep** presets, continuous **Backdrop Opacity** (`8%`–`100%`), **Atmosphere Glow** slider, and native behind-window **Frosted Desktop Blur** (`NSVisualEffectView`).
   - **Zen Auto-Fade (`⌘⇧Z`)**: Fades away all chrome after ~4s of cursor stillness while in focus.
   - **Auto-Compact Floating Mode (`⌘⇧F`)**: Automatically shrinks into an always-on-top mini-player pill anchored to your chosen corner (bottom-right by default with customizable margin) when idle.

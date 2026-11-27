@@ -29,8 +29,10 @@ enum StudioTab: String, CaseIterable, Identifiable, Sendable {
 
 enum CompactCorner: String, CaseIterable, Identifiable, Codable, Sendable {
     case topLeft
+    case topCenter
     case topRight
     case bottomLeft
+    case bottomCenter
     case bottomRight
 
     var id: String { rawValue }
@@ -38,8 +40,10 @@ enum CompactCorner: String, CaseIterable, Identifiable, Codable, Sendable {
     var title: String {
         switch self {
         case .topLeft: "Top Left"
+        case .topCenter: "Top Center"
         case .topRight: "Top Right"
         case .bottomLeft: "Bottom Left"
+        case .bottomCenter: "Bottom Center"
         case .bottomRight: "Bottom Right"
         }
     }
@@ -47,8 +51,10 @@ enum CompactCorner: String, CaseIterable, Identifiable, Codable, Sendable {
     var shortLabel: String {
         switch self {
         case .topLeft: "TL"
+        case .topCenter: "TC"
         case .topRight: "TR"
         case .bottomLeft: "BL"
+        case .bottomCenter: "BC"
         case .bottomRight: "BR"
         }
     }
@@ -225,9 +231,12 @@ struct SolsticePreferences: Codable, Sendable {
     var autoBreakEnabled: Bool = true
     var zenAutoFadeEnabled: Bool = true
     var autoCompactEnabled: Bool = true
+    var autoCompactOnlyWhileRunning: Bool = false
     var autoCompactDelaySeconds: Double = 10.0
     var compactCorner: CompactCorner = .bottomRight
     var compactCornerPadding: Double = 36.0
+    var compactAlwaysOnTop: Bool = true
+    var compactAllSpaces: Bool = true
     var savedMixPresets: [SavedMixPreset] = []
     var parkedThoughts: [ParkedThought] = []
 
@@ -246,9 +255,12 @@ struct SolsticePreferences: Codable, Sendable {
         autoBreakEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoBreakEnabled) ?? true
         zenAutoFadeEnabled = try c.decodeIfPresent(Bool.self, forKey: .zenAutoFadeEnabled) ?? true
         autoCompactEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoCompactEnabled) ?? true
+        autoCompactOnlyWhileRunning = try c.decodeIfPresent(Bool.self, forKey: .autoCompactOnlyWhileRunning) ?? false
         autoCompactDelaySeconds = try c.decodeIfPresent(Double.self, forKey: .autoCompactDelaySeconds) ?? 10.0
         compactCorner = try c.decodeIfPresent(CompactCorner.self, forKey: .compactCorner) ?? .bottomRight
         compactCornerPadding = try c.decodeIfPresent(Double.self, forKey: .compactCornerPadding) ?? 36.0
+        compactAlwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .compactAlwaysOnTop) ?? true
+        compactAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .compactAllSpaces) ?? true
         savedMixPresets = try c.decodeIfPresent([SavedMixPreset].self, forKey: .savedMixPresets) ?? []
         parkedThoughts = try c.decodeIfPresent([ParkedThought].self, forKey: .parkedThoughts) ?? []
     }

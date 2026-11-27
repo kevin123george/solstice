@@ -74,6 +74,7 @@ enum ScreenshotExporter {
 
         for (filename, tab, atmID, intention) in shots {
             withTransaction(Transaction(animation: nil)) {
+                vm.isShowingSettings = false
                 vm.selectedTab = tab
                 vm.atmosphereID = atmID
                 vm.mix = Atmosphere.forID(atmID).defaultMix
@@ -91,6 +92,23 @@ enum ScreenshotExporter {
                 }
             }
         }
+
+        // Also export Studio Preferences screenshot
+        withTransaction(Transaction(animation: nil)) {
+            vm.atmosphereID = .kyotoRain
+            vm.mix = Atmosphere.forID(.kyotoRain).defaultMix
+            vm.isShowingSettings = true
+        }
+        hosting.needsLayout = true
+        hosting.layoutSubtreeIfNeeded()
+        try? await Task.sleep(for: .milliseconds(900))
+        if let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) {
+            hosting.cacheDisplay(in: hosting.bounds, to: rep)
+            if let png = rep.representation(using: .png, properties: [:]) {
+                try? png.write(to: dir.appendingPathComponent("macos-settings.png"), options: .atomic)
+            }
+        }
+        vm.isShowingSettings = false
 
         vm.sessions = originalSessions
     }

@@ -120,8 +120,8 @@ enum ScreenshotExporter {
         }
         vm.isShowingSettings = false
 
-        // Also export Compact Float screenshot (364x126) with subtle time, weather, and inline volume bar
-        let compactSize = NSSize(width: 364, height: 126)
+        // Also export Compact Float screenshot (356x106) with subtle time, weather, and volume popover orb
+        let compactSize = NSSize(width: 356, height: 106)
         let compactWindow = NSWindow(
             contentRect: NSRect(origin: .zero, size: compactSize),
             styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],

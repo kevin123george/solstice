@@ -2,9 +2,17 @@ import SwiftUI
 
 struct CompactFloatView: View {
     @Bindable var vm: SolsticeViewModel
+    @State private var showVolumePopover = false
+
+    private var popoverEdge: Edge {
+        switch vm.compactCorner {
+        case .topLeft, .topCenter, .topRight: return .bottom
+        case .bottomLeft, .bottomCenter, .bottomRight: return .top
+        }
+    }
 
     var body: some View {
-        VStack(spacing: 7) {
+        VStack(spacing: 6) {
             // Subtle Top Row: Keeps top-left macOS traffic lights clear, whispers Time & Weather on top-right
             HStack {
                 Spacer(minLength: 64)
@@ -48,7 +56,7 @@ struct CompactFloatView: View {
             }
             .frame(height: 14)
 
-            // Middle Row: Horological Ring + Timer/Intention + Play/Expand Orbs
+            // Main Row: Horological Ring + Timer/Intention + Play / Volume Popover / Expand Orbs
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
@@ -67,20 +75,20 @@ struct CompactFloatView: View {
                         .shadow(color: vm.atmosphere.accent.opacity(0.8), radius: 5)
 
                     Image(systemName: vm.atmosphere.icon)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(vm.atmosphere.accent)
                 }
-                .frame(width: 40, height: 40)
+                .frame(width: 42, height: 42)
 
                 VStack(alignment: .leading, spacing: 1.5) {
                     Text(vm.displayTimeString)
-                        .font(.system(size: 23, weight: .ultraLight))
+                        .font(.system(size: 24, weight: .ultraLight))
                         .monospacedDigit()
                         .foregroundStyle(Color.white.opacity(0.96))
                         .contentTransition(.numericText())
 
                     Text(vm.intention.isEmpty ? vm.atmosphere.name : vm.intention)
-                        .font(.system(size: 11.5, design: .serif))
+                        .font(.system(size: 12, design: .serif))
                         .italic()
                         .foregroundStyle(Color.white.opacity(0.56))
                         .lineLimit(1)
@@ -93,9 +101,9 @@ struct CompactFloatView: View {
                         vm.toggleTimer()
                     } label: {
                         Image(systemName: vm.isTimerRunning ? "pause.fill" : "play.fill")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 11.5, weight: .semibold))
                             .foregroundStyle(Color(red: 0.05, green: 0.07, blue: 0.11))
-                            .frame(width: 30, height: 30)
+                            .frame(width: 31, height: 31)
                             .background(
                                 Circle()
                                     .fill(
@@ -111,52 +119,41 @@ struct CompactFloatView: View {
                     .help("Start / Pause (⌘P)")
 
                     Button {
+                        showVolumePopover.toggle()
+                    } label: {
+                        Image(systemName: vm.isSoundPlaying ? "speaker.wave.2.fill" : "speaker.slash")
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(vm.isSoundPlaying ? vm.atmosphere.accent : Color.white.opacity(0.42))
+                            .frame(width: 29, height: 29)
+                            .liquidGlass(
+                                in: Circle(),
+                                tint: vm.atmosphere.accent,
+                                fillOpacity: showVolumePopover ? 0.24 : 0.14
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .help("Volume & Mute (⌘M)")
+                    .popover(isPresented: $showVolumePopover, arrowEdge: popoverEdge) {
+                        VolumeControlPopover(vm: vm)
+                    }
+
+                    Button {
                         vm.exitCompactMode()
                     } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.system(size: 10.5, weight: .medium))
                             .foregroundStyle(Color.white.opacity(0.76))
-                            .frame(width: 28, height: 28)
+                            .frame(width: 29, height: 29)
                             .liquidGlass(in: Circle(), tint: .white, fillOpacity: 0.14)
                     }
                     .buttonStyle(.plain)
                     .help("Expand Full Studio (⌘⇧F)")
                 }
             }
-
-            // Bottom Row: Inline Liquid Glass Soundscape Volume Scrubber
-            HStack(spacing: 8) {
-                Button {
-                    vm.toggleSound()
-                } label: {
-                    Image(systemName: vm.isSoundPlaying ? "speaker.wave.2.fill" : "speaker.slash")
-                        .font(.system(size: 10.5, weight: .medium))
-                        .foregroundStyle(vm.isSoundPlaying ? vm.atmosphere.accent : Color.white.opacity(0.40))
-                        .frame(width: 16, height: 16)
-                }
-                .buttonStyle(.plain)
-                .help("Mute / Unmute Soundscape (⌘M)")
-
-                LiquidGlassVolumeScrubber(
-                    value: vm.masterVolume,
-                    isMuted: !vm.isSoundPlaying,
-                    accent: vm.atmosphere.accent,
-                    onChange: { vm.setMasterVolume($0) }
-                )
-
-                Text("\(Int(((vm.isSoundPlaying ? vm.masterVolume : 0) * 100).rounded()))%")
-                    .font(.system(size: 10, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.white.opacity(0.48))
-                    .frame(width: 28, alignment: .trailing)
-            }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 2)
-            .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.12, specularStrength: 0.7)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 17)
         .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {

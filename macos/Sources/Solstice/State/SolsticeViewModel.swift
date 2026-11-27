@@ -910,7 +910,7 @@ final class SolsticeViewModel {
             if window.frame.width >= 600 && window.frame.height >= 450 {
                 savedExpandedFrame = window.frame
             }
-            let newSize = NSSize(width: 364, height: 126)
+            let newSize = NSSize(width: 356, height: 106)
             let pad = CGFloat(compactCornerPadding)
             let cornerOrigin = compactOrigin(for: newSize, in: visibleFrame, padding: pad)
             let targetFrame = NSRect(origin: cornerOrigin, size: newSize)
@@ -921,7 +921,7 @@ final class SolsticeViewModel {
                 window.collectionBehavior.remove(.canJoinAllSpaces)
             }
             window.minSize = newSize
-            window.maxSize = NSSize(width: 440, height: 148)
+            window.maxSize = NSSize(width: 440, height: 132)
             window.setFrame(targetFrame, display: true, animate: true)
 
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {

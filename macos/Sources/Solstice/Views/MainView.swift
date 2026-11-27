@@ -5,7 +5,7 @@ struct MainView: View {
     @Bindable var vm: SolsticeViewModel
     @State private var hoveredAtmosphere: AtmosphereID?
     @State private var pointerLocation: CGPoint?
-    @State private var isHoveringVolumePill = false
+    @State private var showVolumePopover = false
 
     var body: some View {
         ZStack {
@@ -43,6 +43,9 @@ struct MainView: View {
                 pointerLocation = nil
                 vm.notifyPointerExitedWindow()
             }
+        }
+        .onChange(of: showVolumePopover) { _, isOpen in
+            vm.isPopoverOpen = isOpen
         }
         .background(WindowChromeConfigurator())
         .preferredColorScheme(.dark)
@@ -164,53 +167,29 @@ struct MainView: View {
 
             Spacer()
 
-            // Right Minimal Glass Orbs: Acoustic Volume Pill + Desktop Glass + Compact Float + Settings
-            HStack(spacing: 7) {
-                HStack(spacing: 6) {
-                    Button {
-                        vm.toggleSound()
-                    } label: {
-                        MiniAcousticEqualizer(
-                            isPlaying: vm.isSoundPlaying,
-                            level: vm.liveAudioLevel,
-                            accent: vm.atmosphere.accent
-                        )
-                        .frame(width: 18, height: 18)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Mute / Unmute Soundscape (⌘M)")
-
-                    LiquidGlassVolumeScrubber(
-                        value: vm.masterVolume,
-                        isMuted: !vm.isSoundPlaying,
-                        accent: vm.atmosphere.accent,
-                        onChange: { vm.setMasterVolume($0) }
+            // Right Minimal Glass Orbs: Acoustic Volume Popover + Desktop Glass + Compact Float + Settings
+            HStack(spacing: 8) {
+                Button {
+                    showVolumePopover.toggle()
+                } label: {
+                    MiniAcousticEqualizer(
+                        isPlaying: vm.isSoundPlaying,
+                        level: vm.liveAudioLevel,
+                        accent: vm.atmosphere.accent
                     )
-                    .frame(width: 52)
+                    .padding(.horizontal, 12)
+                    .frame(height: 30)
+                    .liquidGlass(
+                        in: Capsule(),
+                        tint: vm.atmosphere.accent,
+                        fillOpacity: showVolumePopover ? 0.24 : 0.14
+                    )
                 }
-                .padding(.horizontal, 10)
-                .frame(height: 30)
-                .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.15)
-                .overlay(alignment: .bottom) {
-                    if isHoveringVolumePill {
-                        Text("\(Int(((vm.isSoundPlaying ? vm.masterVolume : 0) * 100).rounded()))%")
-                            .font(.system(size: 9.5, weight: .medium))
-                            .monospacedDigit()
-                            .foregroundStyle(Color.white.opacity(0.86))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.45)
-                            .offset(y: 19)
-                            .allowsHitTesting(false)
-                            .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                    }
+                .buttonStyle(.plain)
+                .help("Soundscape Volume & Mute (⌘M)")
+                .popover(isPresented: $showVolumePopover, arrowEdge: .bottom) {
+                    VolumeControlPopover(vm: vm)
                 }
-                .onHover { hovering in
-                    withAnimation(.easeOut(duration: 0.16)) {
-                        isHoveringVolumePill = hovering
-                    }
-                }
-                .help("Drag to adjust soundscape volume · Click icon to mute (⌘M)")
 
                 Button {
                     vm.toggleTranslucentGlass()

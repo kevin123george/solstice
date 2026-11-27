@@ -123,3 +123,50 @@ struct LiquidGlassVolumeScrubber: View {
         .frame(height: 18)
     }
 }
+
+/// Minimal Liquid Glass volume popover shown on clicking the sound orb in Full Studio or Compact Float.
+struct VolumeControlPopover: View {
+    @Bindable var vm: SolsticeViewModel
+
+    private var shownPercent: Int {
+        Int(((vm.isSoundPlaying ? vm.masterVolume : 0.0) * 100).rounded())
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button {
+                vm.toggleSound()
+            } label: {
+                Image(systemName: vm.isSoundPlaying ? "speaker.wave.2.fill" : "speaker.slash")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(vm.isSoundPlaying ? vm.atmosphere.accent : Color.white.opacity(0.45))
+                    .frame(width: 26, height: 26)
+                    .liquidGlass(
+                        in: Circle(),
+                        tint: vm.isSoundPlaying ? vm.atmosphere.accent : .white,
+                        fillOpacity: 0.18
+                    )
+            }
+            .buttonStyle(.plain)
+            .help(vm.isSoundPlaying ? "Mute Soundscape (⌘M)" : "Unmute Soundscape (⌘M)")
+
+            LiquidGlassVolumeScrubber(
+                value: vm.masterVolume,
+                isMuted: !vm.isSoundPlaying,
+                accent: vm.atmosphere.accent,
+                onChange: { vm.setMasterVolume($0) }
+            )
+
+            Text("\(shownPercent)%")
+                .font(.system(size: 11, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(Color.white.opacity(0.72))
+                .frame(width: 32, alignment: .trailing)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(width: 224)
+        .background(vm.atmosphere.baseTop.opacity(0.95))
+        .preferredColorScheme(.dark)
+    }
+}

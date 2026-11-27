@@ -769,17 +769,32 @@ final class SolsticeViewModel {
             if window.frame.width >= 600 && window.frame.height >= 450 {
                 savedExpandedFrame = window.frame
             }
-            let newSize = NSSize(width: 348, height: 112)
-            let edgePadding: CGFloat = 28
+            let newSize = NSSize(width: 348, height: 108)
+            let rightPadding: CGFloat = 34
+            let bottomPadding: CGFloat = 44
             let bottomRightOrigin = NSPoint(
-                x: visibleFrame.maxX - newSize.width - edgePadding,
-                y: visibleFrame.minY + edgePadding
+                x: visibleFrame.maxX - newSize.width - rightPadding,
+                y: visibleFrame.minY + bottomPadding
             )
+            let targetFrame = NSRect(origin: bottomRightOrigin, size: newSize)
             window.level = .floating
             window.collectionBehavior.insert(.canJoinAllSpaces)
             window.minSize = newSize
-            window.maxSize = NSSize(width: 440, height: 144)
-            window.setFrame(NSRect(origin: bottomRightOrigin, size: newSize), display: true, animate: true)
+            window.maxSize = NSSize(width: 440, height: 130)
+            window.setFrame(targetFrame, display: true, animate: true)
+
+            // Re-assert exact bottom-right origin after SwiftUI finishes resizing the window content
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                guard self.isCompactFloatMode else { return }
+                let currentSize = window.frame.size
+                let adjustedOrigin = NSPoint(
+                    x: visibleFrame.maxX - currentSize.width - rightPadding,
+                    y: visibleFrame.minY + bottomPadding
+                )
+                if abs(window.frame.origin.x - adjustedOrigin.x) > 1 || abs(window.frame.origin.y - adjustedOrigin.y) > 1 {
+                    window.setFrameOrigin(adjustedOrigin)
+                }
+            }
         } else {
             let restoredSize = savedExpandedFrame?.size ?? NSSize(width: 940, height: 680)
             let clampedSize = NSSize(

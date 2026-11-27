@@ -94,8 +94,8 @@ struct CompactFloatView: View {
             }
         }
         .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .padding(.top, 12)
+        .padding(.top, 16)
+        .padding(.bottom, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {

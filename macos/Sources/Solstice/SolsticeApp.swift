@@ -30,7 +30,7 @@ struct SolsticeApp: App {
     var body: some Scene {
         WindowGroup("Solstice", id: "main") {
             MainView(vm: vm)
-                .frame(minWidth: vm.isCompactFloatMode ? 348 : 820, minHeight: vm.isCompactFloatMode ? 108 : 620)
+                .frame(minWidth: vm.isCompactFloatMode ? 364 : 820, minHeight: vm.isCompactFloatMode ? 126 : 620)
                 .onAppear {
                     _ = ScreenshotExporter.runIfRequested(vm: vm)
                 }

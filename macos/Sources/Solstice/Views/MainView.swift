@@ -5,6 +5,7 @@ struct MainView: View {
     @Bindable var vm: SolsticeViewModel
     @State private var hoveredAtmosphere: AtmosphereID?
     @State private var pointerLocation: CGPoint?
+    @State private var isHoveringVolumePill = false
 
     var body: some View {
         ZStack {
@@ -161,22 +162,49 @@ struct MainView: View {
 
             Spacer()
 
-            // Right Minimal Glass Orbs: Live 4-Bar Acoustic Equalizer + Desktop Glass + Compact Float
+            // Right Minimal Glass Orbs: Acoustic Volume Pill + Desktop Glass + Compact Float + Settings
             HStack(spacing: 8) {
-                Button {
-                    vm.toggleSound()
-                } label: {
-                    MiniAcousticEqualizer(
-                        isPlaying: vm.isSoundPlaying,
-                        level: vm.liveAudioLevel,
-                        accent: vm.atmosphere.accent
+                HStack(spacing: 7) {
+                    Button {
+                        vm.toggleSound()
+                    } label: {
+                        MiniAcousticEqualizer(
+                            isPlaying: vm.isSoundPlaying,
+                            level: vm.liveAudioLevel,
+                            accent: vm.atmosphere.accent
+                        )
+                        .frame(width: 18, height: 18)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Mute / Unmute Soundscape (⌘M)")
+
+                    LiquidGlassVolumeScrubber(
+                        value: vm.masterVolume,
+                        isMuted: !vm.isSoundPlaying,
+                        accent: vm.atmosphere.accent,
+                        onChange: { vm.setMasterVolume($0) }
                     )
-                    .padding(.horizontal, 12)
-                    .frame(height: 30)
-                    .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.14)
+                    .frame(width: isHoveringVolumePill ? 70 : 50)
+                    .animation(.easeOut(duration: 0.18), value: isHoveringVolumePill)
+
+                    if isHoveringVolumePill {
+                        Text("\(Int(((vm.isSoundPlaying ? vm.masterVolume : 0) * 100).rounded()))%")
+                            .font(.system(size: 10, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(Color.white.opacity(0.62))
+                            .frame(width: 28, alignment: .trailing)
+                            .transition(.opacity)
+                    }
                 }
-                .buttonStyle(.plain)
-                .help("Toggle Soundscape (⌘M)")
+                .padding(.horizontal, 10)
+                .frame(height: 30)
+                .liquidGlass(in: Capsule(), tint: vm.atmosphere.accent, fillOpacity: 0.15)
+                .onHover { hovering in
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        isHoveringVolumePill = hovering
+                    }
+                }
+                .help("Drag to adjust soundscape volume · Click icon to mute (⌘M)")
 
                 Button {
                     vm.toggleTranslucentGlass()

@@ -547,7 +547,11 @@ final class SolsticeViewModel {
     }
 
     func setMasterVolume(_ value: Double) {
-        masterVolume = min(1.0, max(0.0, value))
+        let clamped = min(1.0, max(0.0, value))
+        masterVolume = clamped
+        if !isSoundPlaying && clamped > 0.01 {
+            isSoundPlaying = true
+        }
         syncAudio()
         persistPreferences()
     }
@@ -906,7 +910,7 @@ final class SolsticeViewModel {
             if window.frame.width >= 600 && window.frame.height >= 450 {
                 savedExpandedFrame = window.frame
             }
-            let newSize = NSSize(width: 348, height: 108)
+            let newSize = NSSize(width: 364, height: 126)
             let pad = CGFloat(compactCornerPadding)
             let cornerOrigin = compactOrigin(for: newSize, in: visibleFrame, padding: pad)
             let targetFrame = NSRect(origin: cornerOrigin, size: newSize)
@@ -917,7 +921,7 @@ final class SolsticeViewModel {
                 window.collectionBehavior.remove(.canJoinAllSpaces)
             }
             window.minSize = newSize
-            window.maxSize = NSSize(width: 440, height: 130)
+            window.maxSize = NSSize(width: 440, height: 148)
             window.setFrame(targetFrame, display: true, animate: true)
 
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {

@@ -119,6 +119,42 @@ enum ScreenshotExporter {
             }
         }
         vm.isShowingSettings = false
+
+        // Also export Compact Float screenshot (364x126) with subtle time, weather, and inline volume bar
+        let compactSize = NSSize(width: 364, height: 126)
+        let compactWindow = NSWindow(
+            contentRect: NSRect(origin: .zero, size: compactSize),
+            styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        compactWindow.titleVisibility = .hidden
+        compactWindow.titlebarAppearsTransparent = true
+        compactWindow.backgroundColor = .clear
+        compactWindow.isOpaque = false
+        compactWindow.appearance = NSAppearance(named: .darkAqua)
+
+        withTransaction(Transaction(animation: nil)) {
+            vm.isCompactFloatMode = true
+            vm.isSoundPlaying = true
+            vm.masterVolume = 0.72
+            vm.atmosphereID = .kyotoRain
+            vm.intention = "Alpine Dawn"
+        }
+        let compactHost = NSHostingView(rootView: MainView(vm: vm).frame(width: compactSize.width, height: compactSize.height))
+        compactHost.frame = NSRect(origin: .zero, size: compactSize)
+        compactWindow.contentView = compactHost
+        compactWindow.orderBack(nil)
+        compactHost.needsLayout = true
+        compactHost.layoutSubtreeIfNeeded()
+        try? await Task.sleep(for: .milliseconds(700))
+        if let rep = compactHost.bitmapImageRepForCachingDisplay(in: compactHost.bounds) {
+            compactHost.cacheDisplay(in: compactHost.bounds, to: rep)
+            if let png = rep.representation(using: .png, properties: [:]) {
+                try? png.write(to: dir.appendingPathComponent("macos-compact.png"), options: .atomic)
+            }
+        }
+        vm.isCompactFloatMode = false
         vm.weatherEnabled = savedWeatherEnabled
         vm.weatherSnapshot = savedWeatherSnapshot
 

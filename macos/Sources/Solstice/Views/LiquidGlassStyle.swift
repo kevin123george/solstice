@@ -58,3 +58,68 @@ extension View {
         )
     }
 }
+
+/// Silky click-and-drag Liquid Glass micro-volume scrubber shared by Full Studio and Compact Float.
+struct LiquidGlassVolumeScrubber: View {
+    let value: Double
+    let isMuted: Bool
+    let accent: Color
+    let onChange: (Double) -> Void
+
+    @State private var isHovering = false
+    @State private var isDragging = false
+
+    private var effectiveValue: Double {
+        isMuted ? 0.0 : min(1.0, max(0.0, value))
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = max(1, geo.size.width)
+            let fillW = w * CGFloat(effectiveValue)
+            let thumbSize: CGFloat = (isDragging || isHovering) ? 10 : 8
+
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.white.opacity(0.14))
+                    .frame(height: 3.5)
+
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [accent.opacity(0.72), accent, Color.white.opacity(0.95)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(width: max(0, fillW), height: 3.5)
+                    .shadow(color: accent.opacity(isMuted ? 0.0 : 0.65), radius: 4)
+
+                Circle()
+                    .fill(Color.white.opacity(isMuted ? 0.55 : 0.96))
+                    .frame(width: thumbSize, height: thumbSize)
+                    .shadow(color: accent.opacity(isMuted ? 0.0 : 0.65), radius: 4)
+                    .offset(x: min(max(0, fillW - thumbSize / 2), w - thumbSize))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in
+                        isDragging = true
+                        let normalized = Double(gesture.location.x / w)
+                        onChange(min(1.0, max(0.0, normalized)))
+                    }
+                    .onEnded { _ in
+                        isDragging = false
+                    }
+            )
+            .onHover { hovering in
+                withAnimation(.easeOut(duration: 0.14)) {
+                    isHovering = hovering
+                }
+            }
+        }
+        .frame(height: 18)
+    }
+}

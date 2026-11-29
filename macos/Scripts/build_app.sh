@@ -47,7 +47,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.solstice.studio.macos</string>
+    <string>com.atelierastra.solstice</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -60,6 +60,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
     <string>2.0.0</string>
     <key>CFBundleVersion</key>
     <string>2</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>© 2026 Atelier Astra. Calm things, carefully made.</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSApplicationCategoryType</key>

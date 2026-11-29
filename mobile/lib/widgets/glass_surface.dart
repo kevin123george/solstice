@@ -1212,20 +1212,30 @@ class _MobileSettingsSheetState extends State<_MobileSettingsSheet> {
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          Text(
-                            'Solstice Studio · Liquid Glass 2.0',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.38),
-                              fontSize: 11.5,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            'Local-only · Offline DSP',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.34),
-                              fontSize: 11,
+                          const _AtelierAstraMark(size: 20),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Solstice 2.0 — by Atelier Astra',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.72),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  'Calm things, carefully made.',
+                                  style: TextStyle(
+                                    fontFamily: 'Georgia',
+                                    fontStyle: FontStyle.italic,
+                                    color: Colors.white.withValues(alpha: 0.42),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -1376,4 +1386,101 @@ class _SettingsActionButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AtelierAstraMark extends StatelessWidget {
+  final double size;
+
+  const _AtelierAstraMark({this.size = 20});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * (96.0 / 512.0)),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.14),
+          width: 0.6,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * (96.0 / 512.0)),
+        child: CustomPaint(painter: _AtelierAstraMarkPainter()),
+      ),
+    );
+  }
+}
+
+class _AtelierAstraMarkPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = const Color(0xFF070B12));
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.7, 1.1),
+          radius: 0.95,
+          colors: [
+            Color(0x4DFFB45E),
+            Color(0x2E4F5688),
+            Color(0x00070B12),
+          ],
+          stops: [0.0, 0.6, 1.0],
+        ).createShader(rect),
+    );
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0.7, -0.9),
+          radius: 0.8,
+          colors: [Color(0x243FF2FF), Color(0x003FF2FF)],
+        ).createShader(rect),
+    );
+
+    final s = size.width / 512.0;
+    canvas.save();
+    canvas.scale(s, s);
+    canvas.translate(-32, -18);
+    canvas.scale(1.06, 1.06);
+
+    final aPath = Path()
+      ..moveTo(108, 392)
+      ..lineTo(196, 124)
+      ..lineTo(284, 392);
+    canvas.drawPath(
+      aPath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..color = const Color(0xFFC4F4FF)
+        ..strokeWidth = 58
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    final star = Path()
+      ..moveTo(196, 254)
+      ..quadraticBezierTo(204.8, 285.2, 236, 294)
+      ..quadraticBezierTo(204.8, 302.8, 196, 334)
+      ..quadraticBezierTo(187.2, 302.8, 156, 294)
+      ..quadraticBezierTo(187.2, 285.2, 196, 254)
+      ..close();
+    canvas.drawPath(star, Paint()..color = const Color(0xFFFFB45E));
+
+    final cyanPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = const Color(0xFF3FF2FF)
+      ..strokeWidth = 47.6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(const Offset(374, 338), 54, cyanPaint);
+    canvas.drawLine(const Offset(428, 266), const Offset(428, 392), cyanPaint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

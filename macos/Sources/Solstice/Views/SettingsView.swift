@@ -157,10 +157,7 @@ struct SettingsView: View {
 
                         Spacer()
 
-                        Text("Solstice 2.0")
-                            .font(.system(size: 11, design: .serif))
-                            .italic()
-                            .foregroundStyle(Color.white.opacity(0.40))
+                        AtelierAstraSignature(label: "by Atelier Astra")
                     }
                 }
                 .padding(18)

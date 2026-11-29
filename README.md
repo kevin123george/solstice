@@ -2,10 +2,11 @@
   <img src="docs/icon.png" alt="Solstice App Icon" width="112" />
 </p>
 
-<h1 align="center">Solstice</h1>
+<h1 align="center">Solstice — by Atelier Astra</h1>
 
 <p align="center">
-  <strong>An Atmospheric Focus &amp; Real-Time Procedural Soundscape Studio for macOS, iOS, and Android.</strong>
+  <strong>An Atmospheric Focus &amp; Real-Time Procedural Soundscape Studio for macOS, iOS, and Android.</strong><br />
+  <em>Calm things, carefully made.</em>
 </p>
 
 <p align="center">

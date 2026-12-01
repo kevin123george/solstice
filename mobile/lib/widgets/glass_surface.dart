@@ -1212,7 +1212,7 @@ class _MobileSettingsSheetState extends State<_MobileSettingsSheet> {
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          const _AtelierAstraMark(size: 20),
+                          const AtelierAstraMark(size: 20),
                           const SizedBox(width: 9),
                           Expanded(
                             child: Column(
@@ -1388,10 +1388,10 @@ class _SettingsActionButton extends StatelessWidget {
   }
 }
 
-class _AtelierAstraMark extends StatelessWidget {
+class AtelierAstraMark extends StatelessWidget {
   final double size;
 
-  const _AtelierAstraMark({this.size = 20});
+  const AtelierAstraMark({super.key, this.size = 20});
 
   @override
   Widget build(BuildContext context) {

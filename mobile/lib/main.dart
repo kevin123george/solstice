@@ -109,23 +109,7 @@ class _SolsticeHomeShellState extends State<SolsticeHomeShell> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Container(
-                                        width: 11,
-                                        height: 11,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          gradient: RadialGradient(
-                                            center: const Alignment(-0.3, -0.3),
-                                            colors: [Colors.white, atm.accent, atm.secondaryAccent],
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: atm.accent.withValues(alpha: 0.8),
-                                              blurRadius: 10,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
+                                      const AtelierAstraMark(size: 26),
                                       const SizedBox(width: 10),
                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +121,7 @@ class _SolsticeHomeShellState extends State<SolsticeHomeShell> {
                                               Text(
                                                 atm.name,
                                                 style: solsticeSerifStyle(
-                                                  fontSize: 17.5,
+                                                  fontSize: 17,
                                                   letterSpacing: 0.3,
                                                   color: Colors.white.withValues(alpha: 0.94),
                                                 ),
@@ -150,66 +134,85 @@ class _SolsticeHomeShellState extends State<SolsticeHomeShell> {
                                               ),
                                             ],
                                           ),
-                                          if (_controller.showAmbientClock ||
-                                              (_controller.weatherEnabled &&
-                                                  _controller.weatherSnapshot != null))
-                                            Padding(
-                                              padding: const EdgeInsets.only(top: 1.5),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  if (_controller.showAmbientClock)
-                                                    Text(
-                                                      _controller.currentTimeString,
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 1.5),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  'ATELIER ASTRA',
+                                                  style: TextStyle(
+                                                    fontSize: 8.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    letterSpacing: 1.1,
+                                                    color: const Color(0xFF3FF2FF)
+                                                        .withValues(alpha: 0.72),
+                                                  ),
+                                                ),
+                                                if (_controller.showAmbientClock) ...[
+                                                  Padding(
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 5,
+                                                    ),
+                                                    child: Text(
+                                                      '·',
                                                       style: TextStyle(
-                                                        fontSize: 10.5,
-                                                        fontWeight: FontWeight.w300,
-                                                        color: Colors.white.withValues(alpha: 0.44),
-                                                        fontFeatures: const [
-                                                          FontFeature.tabularFigures(),
-                                                        ],
+                                                        fontSize: 10,
+                                                        color: Colors.white.withValues(alpha: 0.28),
                                                       ),
                                                     ),
-                                                  if (_controller.weatherEnabled &&
-                                                      _controller.weatherSnapshot != null) ...[
-                                                    if (_controller.showAmbientClock)
-                                                      Padding(
-                                                        padding: const EdgeInsets.symmetric(
-                                                          horizontal: 5,
-                                                        ),
-                                                        child: Text(
-                                                          '·',
-                                                          style: TextStyle(
-                                                            fontSize: 10.5,
-                                                            color: Colors.white.withValues(alpha: 0.28),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    Icon(
-                                                      _controller.weatherSnapshot!.icon,
-                                                      size: 10.5,
-                                                      color: atm.accent.withValues(alpha: 0.74),
+                                                  ),
+                                                  Text(
+                                                    _controller.currentTimeString,
+                                                    style: TextStyle(
+                                                      fontSize: 10,
+                                                      fontWeight: FontWeight.w300,
+                                                      color: Colors.white.withValues(alpha: 0.48),
+                                                      fontFeatures: const [
+                                                        FontFeature.tabularFigures(),
+                                                      ],
                                                     ),
-                                                    const SizedBox(width: 3),
-                                                    Text(
-                                                      _controller.weatherSnapshot!
-                                                          .formattedTemperature(
-                                                        useFahrenheit:
-                                                            _controller.weatherUseFahrenheit,
-                                                      ),
-                                                      style: TextStyle(
-                                                        fontSize: 10.5,
-                                                        fontWeight: FontWeight.w300,
-                                                        color: Colors.white.withValues(alpha: 0.48),
-                                                        fontFeatures: const [
-                                                          FontFeature.tabularFigures(),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
+                                                  ),
                                                 ],
-                                              ),
+                                                if (_controller.weatherEnabled &&
+                                                    _controller.weatherSnapshot != null) ...[
+                                                  Padding(
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 5,
+                                                    ),
+                                                    child: Text(
+                                                      '·',
+                                                      style: TextStyle(
+                                                        fontSize: 10,
+                                                        color: Colors.white.withValues(alpha: 0.28),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Icon(
+                                                    _controller.weatherSnapshot!.icon,
+                                                    size: 10,
+                                                    color: atm.accent.withValues(alpha: 0.74),
+                                                  ),
+                                                  const SizedBox(width: 3),
+                                                  Text(
+                                                    _controller.weatherSnapshot!
+                                                        .formattedTemperature(
+                                                      useFahrenheit:
+                                                          _controller.weatherUseFahrenheit,
+                                                    ),
+                                                    style: TextStyle(
+                                                      fontSize: 10,
+                                                      fontWeight: FontWeight.w300,
+                                                      color: Colors.white.withValues(alpha: 0.48),
+                                                      fontFeatures: const [
+                                                        FontFeature.tabularFigures(),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
                                             ),
+                                          ),
                                         ],
                                       ),
                                     ],

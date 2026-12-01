@@ -100,25 +100,23 @@ struct MainView: View {
 
     private var topNavigationBar: some View {
         HStack(spacing: 12) {
-            // Editorial Serif Brand + Glowing Celestial Pearl (clear of macOS traffic lights)
+            // Atelier Astra Studio Mark + Editorial Serif Brand (clear of macOS traffic lights)
             HStack(spacing: 9) {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [Color.white, vm.atmosphere.accent, vm.atmosphere.secondaryAccent],
-                            center: UnitPoint(x: 0.32, y: 0.32),
-                            startRadius: 0,
-                            endRadius: 8
-                        )
-                    )
-                    .frame(width: 12, height: 12)
-                    .shadow(color: vm.atmosphere.accent.opacity(0.85), radius: 8)
+                AtelierAstraMark(size: 24)
 
-                Text("Solstice")
-                    .font(.system(size: 16.5, weight: .regular, design: .serif))
-                    .foregroundStyle(Color.white.opacity(0.94))
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 0.5) {
+                    Text("Solstice")
+                        .font(.system(size: 16, weight: .regular, design: .serif))
+                        .foregroundStyle(Color.white.opacity(0.95))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    Text("BY ATELIER ASTRA")
+                        .font(.system(size: 7.5, weight: .semibold, design: .rounded))
+                        .tracking(1.1)
+                        .foregroundStyle(Color(red: 63.0/255.0, green: 242.0/255.0, blue: 1.0).opacity(0.72))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
 
                 if vm.showAmbientClock || (vm.weatherEnabled && vm.weatherSnapshot != nil) {
                     ambientClockWeatherStrip
